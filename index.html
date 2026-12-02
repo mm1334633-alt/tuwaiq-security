@@ -382,7 +382,7 @@ footer b{color:#fff}
 <!-- الاختبار -->
 <section id="quiz" style="padding-top:20px">
   <div class="container">
-    <div class="head"><span class="k">الخطوة 2</span><h2>اختبار التحقق</h2><p>أسئلة من محتوى أجزاء الفيديو الثلاثة. اختر الإجابة الصحيحة، وعند الخطأ يظهر التصحيح والشرح مباشرة. درجة النجاح <b id="passTxt">80%</b>.</p></div>
+    <div class="head"><span class="k">الخطوة 2</span><h2>اختبار التحقق</h2><p>أسئلة من محتوى فصول الفيديو الأربعة. اختر الإجابة الصحيحة، وعند الخطأ يظهر التصحيح والشرح مباشرة. درجة النجاح <b id="passTxt">80%</b>.</p></div>
     <div class="card quiz" id="quizCard">
       <div class="lock" id="qLock"><div><div class="lk">🔒</div>أكمل مشاهدة الفيديو أولًا<small>يُفتح الاختبار تلقائيًا بعد المشاهدة</small></div></div>
       <div id="quizBody"></div>
@@ -401,7 +401,7 @@ footer b{color:#fff}
 <!-- التعهد -->
 <section class="final-sec" id="final">
   <div class="container">
-    <div class="head"><span class="k">الخطوة 3</span><h2>التعهد وتأكيد الإتمام</h2><p>أقرّ بالتعهد وأدخل بياناتك لتستلم شهادة الاجتياز فورًا.</p></div>
+    <div class="head"><span class="k">الخطوة 3</span><h2>التعهد وتأكيد الإتمام</h2><p>أقرّ بالتعهد وأدخل رقمك الوظيفي لتستلم شهادة الاجتياز فورًا.</p></div>
     <div class="fgrid">
       <div class="card panel">
         <div class="lock" id="lock1"><div><div class="lk">🔒</div>اجتز الاختبار أولًا</div></div>
@@ -575,7 +575,7 @@ function render(){
   $("#lock1").style.display=S.quiz.passed?"none":"grid";
   $("#lock2").style.display=(S.quiz.passed&&pledgesDone())?"none":"grid";
   const o=overall();$("#topPct").textContent=o+"%";$("#topBar").style.width=o+"%";$("#jPct").textContent=o+"%";
-  const steps=[["▶","الفيديو التدريبي",S.videoDone?"مكتمل":`${vp}%`,S.videoDone],["✎","اختبار التحقق",S.quiz.passed?`ناجح ${S.quiz.score}%`:(quizOpen()?"متاح الآن":"بعد الفيديو"),S.quiz.passed],["✓","التعهد والبيانات",S.user?"مكتمل":"بعد الاختبار",!!S.user],["★","شهادة الاجتياز",S.sent?"صادرة":"في النهاية",S.sent]];
+  const steps=[["▶","الفيديو التدريبي",S.videoDone?"مكتمل":`${vp}%`,S.videoDone],["✎","اختبار التحقق",S.quiz.passed?`ناجح ${S.quiz.score}%`:(quizOpen()?"متاح الآن":"بعد الفيديو"),S.quiz.passed],["✓","التعهد والرقم الوظيفي",S.user?"مكتمل":"بعد الاختبار",!!S.user],["★","شهادة الاجتياز",S.sent?"صادرة":"في النهاية",S.sent]];
   const nowIdx=steps.findIndex(s=>!s[3]);
   $("#jList").innerHTML=steps.map((s,i)=>`<div class="j-step ${s[3]?"done":i===nowIdx?"now":""}"><div class="j-ic">${s[3]?"✓":s[0]}</div><div><b>${s[1]}</b><small>${s[2]}</small></div></div>`).join("");
   document.querySelectorAll("#pledges .pledge").forEach(l=>l.classList.toggle("checked",l.querySelector("input").checked));
