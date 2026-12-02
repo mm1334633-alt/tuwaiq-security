@@ -105,6 +105,10 @@ section{padding:80px 0}
 .v-head h3{color:var(--navy);font-weight:900;font-size:1.25rem;line-height:1.4}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:99px;font-size:.82rem;font-weight:800;background:#fff6e5;color:#93600a;border:1px solid #fbe0a6}
 .chip.ok{background:var(--ok-bg);color:#0b7a3b;border-color:#bce9cc}
+.vwrap{background:radial-gradient(500px 300px at 50% 0%,rgba(240,160,75,.18),transparent 70%),#141618;display:flex;justify-content:center;padding:18px}
+#vid{width:100%;max-width:380px;aspect-ratio:9/16;border-radius:18px;background:#000;box-shadow:0 24px 50px -20px rgba(0,0,0,.8);display:block}
+.chap-labels span{cursor:pointer}
+.q-jump{display:inline-flex;margin-top:10px;background:#fff;border:1px solid #f6c7c2;color:#8a1c14;border-radius:10px;padding:6px 12px;font-weight:800;font-size:.88rem;cursor:pointer;font-family:inherit}
 .vbox{position:relative;aspect-ratio:16/9;background:#000}
 .vbox #ytPlayer,.vbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .vbox.fb{aspect-ratio:auto;min-height:340px}
@@ -341,7 +345,7 @@ footer b{color:#fff}
 <section id="how" style="padding:0 0 30px">
   <div class="container">
     <div class="steps">
-      <div class="card step"><span class="num">01</span><div class="ic">▶</div><h3>شاهد الفيديو</h3><p>فيديو تدريبي واحد من 3 أجزاء يُعرض متتاليًا.</p></div>
+      <div class="card step"><span class="num">01</span><div class="ic">▶</div><h3>شاهد الفيديو</h3><p>فيديو تدريبي من 4 فصول يشرح أساسيات الأمن الصناعي.</p></div>
       <div class="card step"><span class="num">02</span><div class="ic">✎</div><h3>اجتز الاختبار</h3><p>أسئلة قصيرة، وعند الخطأ تظهر الإجابة الصحيحة مع الشرح.</p></div>
       <div class="card step"><span class="num">03</span><div class="ic">✓</div><h3>وقّع التعهد</h3><p>إقرار بالالتزام بتعليمات الأمن والسلامة في منشآت الشركة.</p></div>
       <div class="card step"><span class="num">04</span><div class="ic">★</div><h3>الشهادة</h3><p>احفظ شهادتك صورةً مباشرة على جوالك.</p></div>
@@ -352,24 +356,14 @@ footer b{color:#fff}
 <!-- الفيديو -->
 <section id="video" style="padding-top:50px">
   <div class="container">
-    <div class="head"><span class="k">الخطوة 1</span><h2>الفيديو التدريبي</h2><p>فيديو واحد متصل؛ ينتقل تلقائيًا بين أجزائه، ويُحفظ تقدّمك على هذا الجهاز.</p></div>
+    <div class="head"><span class="k">الخطوة 1</span><h2>الفيديو التدريبي</h2><p>فيديو تدريبي من 4 فصول. يُحفظ تقدّمك تلقائيًا على هذا الجهاز وتستطيع المتابعة لاحقًا.</p></div>
     <div class="card" style="overflow:hidden">
       <div class="v-head">
-        <div><div class="k" id="vKick">الجزء 1 من 3</div><h3 id="vTitle">فيديو التأهيل الأمني</h3></div>
+        <div><div class="k" id="vKick">الفصل 1 من 4</div><h3 id="vTitle">أساسيات الأمن الصناعي</h3></div>
         <span class="chip" id="vChip">قيد المشاهدة</span>
       </div>
-      <div class="vbox" id="vbox">
-        <div id="ytPlayer"></div>
-        <div class="fallback">
-          <div class="bgimg" id="fbImg"></div>
-          <div class="in">
-            <h4 id="fbTitle">شاهد الفيديو على يوتيوب</h4>
-            <p id="fbText">شاهد أجزاء الفيديو الثلاثة على يوتيوب بالترتيب، ثم عُد إلى هذه الصفحة.</p>
-            <div class="parts" id="parts"></div>
-            <div class="timer" id="fbTimer"></div>
-            <button class="btn btn-gold" id="fbDone" disabled>✓ أكملت مشاهدة الفيديو</button>
-          </div>
-        </div>
+      <div class="vwrap">
+        <video id="vid" src="training.mp4" poster="poster.jpg" playsinline webkit-playsinline preload="metadata" controls controlslist="nodownload noplaybackrate noremoteplayback" disablepictureinpicture oncontextmenu="return false"></video>
       </div>
       <div class="v-meta">
         <div class="chapters" id="chapters"></div>
@@ -377,7 +371,7 @@ footer b{color:#fff}
         <div class="v-row"><span id="vTxt">نسبة المشاهدة: <b>0%</b></span><span id="vTime">00:00 / 00:00</span></div>
         <div class="note">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex:none;margin-top:3px"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
-          <span>لا يُسمح بتقديم الفيديو أو تسريعه؛ يُحتسب الوقت المُشاهد فعليًا فقط. يمكنك الرجوع للخلف لإعادة أي جزء.</span>
+          <span>لا يُسمح بتقديم الفيديو أو تسريعه؛ يُحتسب الوقت المُشاهد فعليًا فقط. يمكنك الرجوع للخلف أو الضغط على أي فصل شاهدته لإعادته.</span>
         </div>
       </div>
       <div class="v-actions"><a href="#quiz" class="btn btn-primary" id="toQuiz" style="pointer-events:none;opacity:.42">الانتقال للاختبار ←</a></div>
@@ -416,14 +410,9 @@ footer b{color:#fff}
       </div>
       <div class="card panel">
         <div class="lock" id="lock2"><div><div class="lk">🔒</div>أقرّ بجميع بنود التعهد أولًا</div></div>
-        <h3><span class="n">2</span> بيانات الموظف</h3><p>هذه البيانات ستظهر في شهادتك.</p>
+        <h3><span class="n">2</span> الرقم الوظيفي</h3><p>سيظهر رقمك الوظيفي في شهادة الاجتياز.</p>
         <form id="regForm" novalidate>
-          <div class="field" id="fName"><label>الاسم الرباعي <em>*</em></label><input id="iName" autocomplete="name" placeholder="مثال: محمد عبدالله أحمد الحربي"><div class="err">الرجاء إدخال الاسم ثلاثيًا على الأقل</div></div>
-          <div class="field" id="fPhone"><label>رقم الجوال <em>*</em></label><input id="iPhone" inputmode="tel" autocomplete="tel" placeholder="05XXXXXXXX" dir="ltr" style="text-align:right"><div class="err">رقم جوال غير صحيح (يبدأ بـ 05 ويتكون من 10 أرقام)</div></div>
-          <div class="row2">
-            <div class="field"><label>الرقم الوظيفي</label><input id="iEmp" inputmode="numeric" placeholder="اختياري"></div>
-            <div class="field" id="fSite"><label>جهة العمل / الموقع <em>*</em></label><select id="iSite"></select><div class="err">اختر جهة العمل</div></div>
-          </div>
+          <div class="field" id="fEmp"><label>الرقم الوظيفي <em>*</em></label><input id="iEmp" inputmode="numeric" autocomplete="off" placeholder="أدخل رقمك الوظيفي" dir="ltr" style="text-align:right;font-size:1.15rem;letter-spacing:1px"><div class="err">أدخل رقمًا وظيفيًا صحيحًا (أرقام فقط، من 3 إلى 15 رقمًا)</div></div>
           <button type="submit" class="btn btn-gold" style="width:100%">🎓 تأكيد البيانات واستلام الشهادة</button>
         </form>
       </div>
@@ -441,11 +430,11 @@ footer b{color:#fff}
       </div>
       <div class="sub">CERTIFICATE OF COMPLETION</div>
       <h2>شهادة اجتياز</h2>
-      <p class="to">تشهد شركة طويق للحراسات الأمنية بأن الموظف</p>
+      <p class="to">تشهد شركة طويق للحراسات الأمنية بأن الموظف صاحب الرقم الوظيفي</p>
       <div class="name" id="cName">—</div>
       <p class="body">قد أتمّ بنجاح <b>الدورة التدريبية للأمن الصناعي</b> المقررة على الموظفين الجدد، باجتياز اختبار التحقق بنسبة <b id="cScore">—</b>، والتوقيع على تعهد الالتزام بأنظمة الأمن والسلامة.</p>
       <div class="cert-foot">
-        <div style="text-align:right"><span>رقم الشهادة</span><b id="cNo">—</b><span>جهة العمل</span><b id="cSite">—</b></div>
+        <div style="text-align:right"><span>رقم الشهادة</span><b id="cNo">—</b><span>درجة الاختبار</span><b id="cSite">—</b></div>
         <svg class="seal" viewBox="0 0 100 100">
           <circle cx="50" cy="50" r="47" fill="none" stroke="#e08a2a" stroke-width="2.5" stroke-dasharray="3 3"/>
           <circle cx="50" cy="50" r="40" fill="#26292d"/><circle cx="50" cy="50" r="34" fill="none" stroke="#e08a2a"/>
@@ -485,48 +474,52 @@ const CONFIG = {
   PASS_PERCENT: 80,                      // درجة النجاح في الاختبار
   REQUIRE_VIDEO: false,                  // true = لا يُفتح الاختبار إلا بعد مشاهدة الفيديو كاملًا
 
-  // أجزاء الفيديو الواحد — minutes تُستخدم فقط عند المشاهدة على يوتيوب خارج الصفحة
-  PARTS: [
-    { id: "vLXZuFzpMRc", minutes: 5, title: "الدورة التأسيسية للأمن الصناعي" },
-    { id: "4B7ok9WIRew", minutes: 5, title: "الأمن الصناعي – المحاضرة الأولى" },
-    { id: "uzd0reED0Rg", minutes: 5, title: "قوانين الأمان والصحة المهنية والتشريعات" }
+  // فيديو الدورة (ملف بجانب الصفحة) وبدايات الفصول بالثواني
+  VIDEO_URL: "training.mp4",
+  CHAPTERS: [
+    { t: 0,   title: "أساسيات الأمن الصناعي" },
+    { t: 168, title: "رجل الأمن في الميدان" },
+    { t: 248, title: "الأزمات والحوادث" },
+    { t: 360, title: "القوانين والتشريعات" }
   ],
 
-  // أسئلة الاختبار: p = رقم الجزء (0 الأول، 1 الثاني، 2 الثالث) — a = رقم الإجابة الصحيحة — why = شرح التصحيح
+  // أسئلة الاختبار من محتوى الفيديو: p = رقم الفصل (0..3) — a = رقم الإجابة الصحيحة — why = شرح التصحيح
   QUESTIONS: [
-    { p:0, q:"ما المقصود بالأمن الصناعي؟",
-      o:["حراسة البوابة الرئيسية فقط", "حماية المنشأة وأفرادها وممتلكاتها ومعلوماتها من المخاطر والتهديدات", "صيانة الآلات والمعدات", "مراقبة دوام الموظفين"], a:1,
-      why:"الأمن الصناعي منظومة متكاملة لحماية العنصر البشري والممتلكات والمعلومات من السرقة والتخريب والحريق والحوادث، وليس حراسة البوابة فقط." },
-    { p:0, q:"ما الجهة المنظِّمة للأمن والسلامة الصناعية في المملكة العربية السعودية؟",
-      o:["وزارة التجارة", "الدفاع المدني فقط", "الهيئة العليا للأمن الصناعي", "وزارة الصناعة"], a:2,
-      why:"الهيئة العليا للأمن الصناعي هي الجهة التنظيمية للأمن والسلامة الصناعية، وتصدر اللوائح والتعليمات لحماية المنشآت البترولية والصناعية والخدمية." },
-    { p:0, q:"ما الهدف الأساسي من التحكم في الدخول والخروج للمنشأة؟",
-      o:["تسريع حركة الزوار", "السماح بالدخول للمصرّح لهم فقط ومنع غيرهم", "تسجيل أوقات الحضور", "تقليل عدد الحراس"], a:1,
-      why:"التحكم في الدخول خط الدفاع الأول؛ لا يدخل إلا من يحمل تصريحًا ساريًا، ويُسجّل الزوار ويُرافَقون." },
-    { p:0, q:"عند كتابة تقرير عن حادثة أمنية، ما الذي يجب أن يتضمنه؟",
-      o:["رأي الحارس الشخصي في المتسبب", "الوقائع بدقة: ماذا حدث، متى، أين، من، وكيف", "ملخص قصير بكلمة واحدة", "لا حاجة لتقرير إذا انتهت الحادثة"], a:1,
-      why:"التقرير الأمني يُكتب بموضوعية ويجيب عن: ماذا، متى، أين، من، كيف، والإجراء المتخذ، دون آراء أو تخمين." },
-    { p:1, q:"ما أهداف الأمن الصناعي؟",
-      o:["زيادة ساعات العمل", "حماية العاملين والممتلكات وضمان استمرارية الإنتاج", "تقليل الرواتب", "مراقبة الموظفين بالكاميرات فقط"], a:1,
-      why:"يهدف الأمن الصناعي إلى حماية الإنسان أولًا، ثم الممتلكات والمعدات، وضمان استمرار العمل والإنتاج دون توقف." },
-    { p:1, q:"ما الفرق بين الخطر (Hazard) والمخاطرة (Risk)؟",
-      o:["لا فرق بينهما", "الخطر مصدر محتمل للضرر، والمخاطرة احتمال وقوع الضرر وشدته", "المخاطرة هي الحادث نفسه", "الخطر يخص الآلات والمخاطرة تخص البشر"], a:1,
-      why:"الخطر هو مصدر الضرر (مثل أرضية مبللة)، والمخاطرة هي احتمال أن يسبب هذا المصدر ضررًا ومدى شدته." },
-    { p:1, q:"ما أكثر أسباب الحوادث في بيئة العمل؟",
-      o:["سوء الحظ", "الأفعال غير الآمنة والظروف غير الآمنة", "الطقس فقط", "قِدم المبنى فقط"], a:1,
-      why:"معظم الحوادث تنتج عن أفعال غير آمنة (سلوك العامل) أو ظروف غير آمنة (بيئة العمل)، ويمكن منعها بالوقاية." },
-    { p:2, q:"ما الغرض من قوانين وتشريعات السلامة والصحة المهنية؟",
-      o:["معاقبة العمال فقط", "إلزام جهات العمل بتوفير بيئة عمل آمنة وحماية العاملين من الإصابات والأمراض المهنية", "زيادة الإنتاج على حساب السلامة", "تنظيم الإجازات"], a:1,
-      why:"التشريعات تحدد واجبات صاحب العمل والعامل لضمان بيئة عمل آمنة والوقاية من الإصابات والأمراض المهنية." },
-    { p:2, q:"من المسؤول عن توفير معدات الوقاية الشخصية للعامل؟",
-      o:["العامل يشتريها على حسابه", "صاحب العمل يوفرها ويدرّب عليها، والعامل ملزم باستخدامها", "لا أحد مسؤول", "المورّد فقط"], a:1,
-      why:"صاحب العمل يوفر معدات الوقاية ويدرّب العاملين عليها، والعامل ملزم باستخدامها والمحافظة عليها." },
-    { p:2, q:"ما واجب العامل عند ملاحظة خطر أو مخالفة للسلامة في موقع العمل؟",
-      o:["تجاهلها إن لم تخصه", "الإبلاغ الفوري للمسؤول واتباع تعليمات السلامة", "إصلاحها بنفسه دون خبرة", "انتظار وقوع حادث"], a:1,
-      why:"من واجبات العامل الإبلاغ الفوري عن الأخطار والمخالفات والالتزام بتعليمات السلامة، وعدم التدخل فيما لا يخص اختصاصه." }
+    { p:0, q:"ما تعريف الأمن الصناعي كما ورد في الفيديو؟",
+      o:["حراسة بوابات المنشأة فقط", "مجموعة الإجراءات والتدابير الكفيلة بحماية الأرواح والممتلكات في المنشآت الصناعية", "صيانة الآلات والمعدات دوريًا", "مراقبة حضور الموظفين وانصرافهم"], a:1,
+      why:"الأمن الصناعي هو مجموعة الإجراءات والتدابير الكفيلة بحماية الأرواح والممتلكات في المنشآت الصناعية، ويشمل حفظ الأمن والنظام والسلامة والإطفاء داخل المنشآت الحيوية." },
+    { p:0, q:"أيٌّ مما يلي ليس من محاور الأمن الصناعي الأربعة؟",
+      o:["السلامة الصناعية", "منع ومكافحة الحرائق", "التسويق والمبيعات", "حماية البيئة من التلوث"], a:2,
+      why:"المحاور الأربعة هي: السلامة الصناعية، والأمن الصناعي، ومنع ومكافحة الحرائق، وحماية البيئة من التلوث." },
+    { p:0, q:"ما الهدف الأول للأمن الصناعي؟",
+      o:["زيادة عدد الموظفين", "حماية العنصر البشري من الإصابات", "تقليل ساعات العمل", "تقليل عدد الحراس"], a:1,
+      why:"حماية العنصر البشري من إصابات العمل هي الهدف الأول، ثم وقاية الآلات والمعدات، وتوفير بيئة عمل آمنة، ورفع الكفاية الإنتاجية." },
+    { p:1, q:"وصل زائر إلى البوابة دون تصريح.. ما التصرف الصحيح؟",
+      o:["السماح له إذا كان مستعجلًا", "تجاهله ومتابعة العمل", "منعه من الدخول والتحقق عبر الجهة المختصة", "إدخاله ثم إبلاغ المشرف لاحقًا"], a:2,
+      why:"لا يُسمح بدخول أي شخص دون تصريح؛ يُمنع من الدخول ويُتحقق من أمره عبر الجهة المختصة." },
+    { p:1, q:"ما الذي يقوم به رجل الأمن عند التحكم في الدخول؟",
+      o:["يكتفي بإلقاء التحية على الزائر", "يتحقق من الهوية والتصريح ويسجّل بيانات الزائر والمركبة ويفتّشها عند الحاجة", "يسمح بدخول المركبات دون تسجيل", "يطلب من الزائر الانتظار حتى نهاية الوردية"], a:1,
+      why:"عند البوابة: تحقّق من الهوية والتصريح، وسجّل بيانات الزائر والمركبة، وفتّش المركبة عند الحاجة." },
+    { p:1, q:"أيٌّ مما يلي ليس من صفات رجل الأمن الناجح؟",
+      o:["اليقظة والانتباه", "الأمانة وحفظ السرية", "التساهل في تطبيق التعليمات", "سرعة التصرف والحزم"], a:2,
+      why:"من صفات رجل الأمن الناجح: اليقظة والانتباه، والانضباط والمظهر اللائق، واللياقة البدنية، وحسن التعامل واللباقة، والأمانة وحفظ السرية، وسرعة التصرف والحزم." },
+    { p:2, q:"عند وقوع حادث في الموقع.. ما الأولوية القصوى؟",
+      o:["حماية الأرواح أولًا", "تصوير الحادث ونشره", "انتظار نهاية الوردية", "حماية المعدات قبل الأشخاص"], a:0,
+      why:"الأولوية القصوى دائمًا هي حماية الأرواح: إخلاء الناس وإبعادهم عن الخطر قبل أي شيء آخر." },
+    { p:2, q:"ما أول خطوة في التعامل مع الحوادث حسب الفيديو؟",
+      o:["تأمين الموقع", "قيّم الموقف بهدوء وحدّد طبيعة الخطر", "مغادرة الموقع فورًا", "انتظار وصول الإعلام"], a:1,
+      why:"خطوات التعامل مع الحوادث بالترتيب: ١) قيّم الموقف بهدوء ٢) أبلغ فورًا غرفة العمليات والمشرف ٣) احمِ الأرواح أولًا ٤) أمّن الموقع وامنع دخول غير المعنيين." },
+    { p:2, q:"عند وقوع أي حادث، بماذا تُلزم القوانين المنشأة؟",
+      o:["التكتم على الحادث", "إعداد تقرير وإجراء تحقيق لمعرفة الأسباب وتجنّب تكرارها", "إيقاف العمل نهائيًا", "معاقبة جميع العاملين"], a:1,
+      why:"كل حادث درس يُستفاد منه: تُلزم القوانين المنشأة بإعداد تقرير وإجراء تحقيق لمعرفة الأسباب الجذرية وتجنّب تكرارها." },
+    { p:3, q:"من المسؤول عن توفير معدات السلامة في مكان العمل؟",
+      o:["الزوار", "صاحب العمل", "العامل يشتريها بنفسه", "لا أحد"], a:1,
+      why:"توفير معدات السلامة مسؤولية صاحب العمل، ومن أهم ما تنص عليه القوانين أيضًا: تحديد المخاطر وتقييمها، وتدريب العمال، والرصد والتقييم المستمر." },
+    { p:3, q:"ما المقصود بتشريعات السلامة؟",
+      o:["تعليمات اختيارية يمكن تجاهلها", "مجموعة من القواعد واللوائح صُمّمت لضمان سلامة العاملين وصحتهم في مكان العمل", "قوانين خاصة بالمرور فقط", "لوائح تنظيم الإجازات"], a:1,
+      why:"تشريعات السلامة مجموعة قواعد ولوائح لضمان سلامة العاملين وصحتهم في مكان العمل، والالتزام بها واجب على الشركات وأصحاب العمل، وتختلف تفاصيلها من دولة ومنطقة إلى أخرى." }
   ],
 
-  SITES: ["جدة","مكة المكرمة","الطائف"],
   PLEDGES: [
     "الالتزام بإبراز بطاقة العمل وارتداء معدات الوقاية الشخصية داخل منشآت الشركة.",
     "عدم السماح بدخول أي شخص غير مصرّح له، والإبلاغ الفوري عن أي حالة اشتباه.",
@@ -539,43 +532,43 @@ const CONFIG = {
 /* ===================================================== */
 
 const $=s=>document.querySelector(s);
-const KEY="tuwaiq_security_training_v1";
-const P=CONFIG.PARTS, NP=P.length, Q=CONFIG.QUESTIONS;
+const KEY="tuwaiq_security_training_v2";
+const CH=CONFIG.CHAPTERS, Q=CONFIG.QUESTIONS;
 const ORD=["الأول","الثاني","الثالث","الرابع","الخامس"];
-const thumb=id=>`https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 
-function blank(){return{parts:P.map(()=>({max:0,watched:0,dur:0,done:false})),cur:0,away:0,videoDone:false,seen:[],quiz:{passed:false,score:0},pledges:[],user:null,sent:false,certNo:null,certDate:null}}
+function blank(){return{sec:"",max:0,dur:0,videoDone:false,quiz:{passed:false,score:0},pledges:[],user:null,sent:false,certNo:null,certDate:null}}
 let S=blank();
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.parts&&s.parts.length===NP)S=Object.assign(blank(),s)}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s.sec==="string")S=Object.assign(blank(),s)}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
 const fmt=t=>{t=Math.max(0,Math.floor(t||0));const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return(h?h+":":"")+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0")};
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),3400)}
-const dur=i=>S.parts[i].dur||P[i].minutes*60;
-const totalDur=()=>P.reduce((a,_,i)=>a+dur(i),0);
-const partPct=i=>{const m=S.parts[i];return(m.done||S.videoDone)?100:Math.min(100,Math.round(m.watched/dur(i)*100))};
-const videoPct=()=>{if(S.videoDone)return 100;const w=P.reduce((a,_,i)=>a+(S.parts[i].done?dur(i):Math.min(S.parts[i].watched,dur(i))),0);return Math.min(100,Math.round(Math.max(w,S.away)/totalDur()*100))};
+const chEnd=i=>i<CH.length-1?CH[i+1].t:(S.dur||CH[i].t+120);
+const seenIn=(a,b)=>{let c=0;for(let i=Math.floor(a);i<Math.min(Math.ceil(b),S.sec.length);i++)if(S.sec[i]==="1")c++;return c};
+const chapPct=i=>{if(S.videoDone)return 100;if(!S.sec)return 0;const a=CH[i].t,b=chEnd(i);return Math.min(100,Math.round(seenIn(a,b)/Math.max(1,b-a)*100))};
+const videoPct=()=>{if(S.videoDone)return 100;if(!S.sec)return 0;return Math.min(100,Math.round(seenIn(0,S.sec.length)/S.sec.length*100))};
+const chapAt=t=>{let k=0;CH.forEach((c,i)=>{if(t>=c.t)k=i});return k};
 
 /* ثابت */
 document.querySelectorAll("img[data-logo]").forEach(i=>i.src=CONFIG.LOGO_URL||LOGO);
 $("#yr").textContent="© "+new Date().getFullYear();
 $("#passTxt").textContent=CONFIG.PASS_PERCENT+"%";
 $("#rulesGrid").innerHTML=CONFIG.RULES.map(r=>`<div class="card rule"><div class="ic">${r[0]}</div><div><h4>${r[1]}</h4><p>${r[2]}</p></div></div>`).join("");
-$("#chapters").innerHTML=P.map((_,i)=>`<div class="chap" data-i="${i}"><i></i></div>`).join("");
-$("#chapLabels").innerHTML=P.map((_,i)=>`<span>الجزء ${ORD[i]}</span>`).join("");
+$("#chapters").innerHTML=CH.map((_,i)=>`<div class="chap" data-i="${i}"><i></i></div>`).join("");
+$("#chapLabels").innerHTML=CH.map((_,i)=>`<span data-i="${i}"></span>`).join("");
 
 /* ---------- العرض العام ---------- */
 const quizOpen=()=>S.videoDone||!CONFIG.REQUIRE_VIDEO;
 function overall(){return Math.round(videoPct()*.3+(S.quiz.passed?35:0)+(S.sent?35:(S.user?17:0)))}
 function render(){
   const vp=videoPct();
-  document.querySelectorAll("#chapters .chap").forEach((c,i)=>{c.querySelector("i").style.width=partPct(i)+"%";c.classList.toggle("on",i===S.cur&&!S.videoDone)});
-  document.querySelectorAll("#chapLabels span").forEach((s,i)=>{s.className=(S.parts[i].done||S.videoDone)?"done":(i===S.cur?"on":"");s.textContent=`الجزء ${ORD[i]}${(S.parts[i].done||S.videoDone)?" ✓":""}`});
-  $("#vKick").textContent=S.videoDone?"اكتمل الفيديو":`الجزء ${S.cur+1} من ${NP}`;
-  $("#vTitle").textContent=S.videoDone?"فيديو الدورة التدريبية":P[S.cur].title;
-  $("#vTxt").innerHTML=S.videoDone?"<b style='color:var(--ok)'>✅ اكتملت مشاهدة الفيديو</b>":`نسبة المشاهدة: <b>${vp}%</b> (المطلوب ${CONFIG.REQUIRED_PERCENT}% من كل جزء)`;
-  const watchedSoFar=P.reduce((a,_,i)=>a+(i<S.cur?dur(i):0),0)+(ready&&!fb&&player.getCurrentTime?player.getCurrentTime():S.parts[S.cur].max);
-  $("#vTime").textContent=`${fmt(S.videoDone?totalDur():Math.max(watchedSoFar,S.away))} / ${fmt(totalDur())}`;
+  const cur=v?chapAt(v.currentTime||S.max):0;
+  document.querySelectorAll("#chapters .chap").forEach((c,i)=>{c.querySelector("i").style.width=chapPct(i)+"%";c.classList.toggle("on",i===cur&&!S.videoDone);c.style.flex=String(Math.max(1,chEnd(i)-CH[i].t))});
+  document.querySelectorAll("#chapLabels span").forEach((s,i)=>{const d=chapPct(i)>=CONFIG.REQUIRED_PERCENT;s.className=d?"done":(i===cur?"on":"");s.textContent=`${ORD[i]}${d?" ✓":""}`;s.title=CH[i].title;s.style.flex=String(Math.max(1,chEnd(i)-CH[i].t))});
+  $("#vKick").textContent=S.videoDone?"✅ اكتمل الفيديو":`الفصل ${cur+1} من ${CH.length}`;
+  $("#vTitle").textContent=CH[cur].title;
+  $("#vTxt").innerHTML=S.videoDone?"<b style='color:var(--ok)'>✅ اكتملت مشاهدة الفيديو</b>":`نسبة المشاهدة: <b>${vp}%</b> (المطلوب ${CONFIG.REQUIRED_PERCENT}%)`;
+  $("#vTime").textContent=`${fmt(v?v.currentTime:0)} / ${fmt(S.dur)}`;
   const c=$("#vChip");c.textContent=S.videoDone?"✓ مكتمل":"قيد المشاهدة";c.classList.toggle("ok",S.videoDone);
   const tq=$("#toQuiz");tq.style.pointerEvents=quizOpen()?"auto":"none";tq.style.opacity=quizOpen()?1:.42;
   $("#qLock").style.display=quizOpen()?"none":"grid";
@@ -589,87 +582,46 @@ function render(){
   if(S.sent&&S.certNo)showCert(false);
 }
 
-/* ---------- المشغّل الموحّد ---------- */
-let player=null,ready=false,fb=false,timer=null,lastT=0,watchdog=null;
-const canEmbed=/^https?:$/.test(location.protocol)&&location.origin!=="null";
-function initPlayer(){
-  if(S.videoDone){setFallback(false);renderDoneScreen();return}
-  if(!canEmbed)return setFallback(true);
-  const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";s.onerror=()=>setFallback(true);document.head.appendChild(s);
-  watchdog=setTimeout(()=>{if(!ready)setFallback(true)},8000);
+/* ---------- مشغّل الفيديو ---------- */
+const v=$("#vid");let lastT=0,lastSave=0,review=false;
+if(CONFIG.VIDEO_URL&&v.getAttribute("src")!==CONFIG.VIDEO_URL)v.src=CONFIG.VIDEO_URL;
+function mark(a,b){if(!S.sec)return;const arr=S.sec.split("");for(let i=Math.floor(a);i<=Math.floor(b)&&i<arr.length;i++)arr[i]="1";S.sec=arr.join("")}
+function onMeta(){
+  const d=Math.floor(v.duration||0);if(!d)return;
+  if(S.dur!==v.duration||S.sec.length!==Math.ceil(v.duration)){if(S.sec.length!==Math.ceil(v.duration))S.sec="0".repeat(Math.ceil(v.duration));S.dur=v.duration;save()}
+  if(S.max>2&&!S.videoDone&&S.max<v.duration-2){try{v.currentTime=S.max}catch(e){}}
+  lastT=v.currentTime;render();
 }
-window.onYouTubeIframeAPIReady=function(){
-  player=new YT.Player("ytPlayer",{
-    videoId:P[S.cur].id,
-    playerVars:{rel:0,modestbranding:1,playsinline:1,hl:"ar",origin:location.origin,start:Math.floor(S.parts[S.cur].max)},
-    events:{
-      onReady:()=>{ready=true;clearTimeout(watchdog);meta()},
-      onStateChange:e=>{
-        if(e.data===YT.PlayerState.PLAYING){meta();startTick()}else stopTick();
-        if(e.data===YT.PlayerState.ENDED){tick(true);nextPart()}
-      },
-      onPlaybackRateChange:e=>{if(e.data>1){player.setPlaybackRate(1);toast("التسريع غير مسموح ⏱️")}},
-      onError:()=>setFallback(true)
-    }
-  });
-};
-function meta(){const d=player.getDuration();if(d>0&&!S.parts[S.cur].dur){S.parts[S.cur].dur=d;save()}lastT=player.getCurrentTime();render()}
-function startTick(){stopTick();lastT=player.getCurrentTime();timer=setInterval(()=>tick(false),1000)}
-function stopTick(){clearInterval(timer);timer=null}
-function tick(ended){
-  const i=S.cur,m=S.parts[i],t=player.getCurrentTime(),d=player.getDuration()||m.dur;
-  if(d&&!m.dur)m.dur=d;
-  if(!m.done&&t>m.max+2.5){player.seekTo(m.max,true);lastT=m.max;toast("لا يمكن تخطي أجزاء من الفيديو ⏩");return}
-  const delta=t-lastT;
-  if(delta>0&&delta<=2.5&&t>m.max){m.watched+=Math.min(delta,t-m.max);m.max=t}
-  if(ended&&m.max>=d-3){m.watched=Math.max(m.watched,d);m.max=d}
+v.addEventListener("loadedmetadata",onMeta);
+if(v.readyState>=1)onMeta();
+v.addEventListener("timeupdate",()=>{
+  if(!S.sec&&v.duration)onMeta();
+  const t=v.currentTime,dt=t-lastT;
+  if(!S.videoDone&&!review&&t>S.max+2.5&&!v.ended){v.currentTime=S.max;lastT=S.max;toast("لا يمكن تقديم الفيديو ⏩ يُحتسب ما تشاهده فقط");return}
+  if(!v.paused&&dt>0&&dt<=2.5){mark(lastT,t);if(t>S.max)S.max=t}
   lastT=t;
-  if(!m.done&&d&&m.watched/d*100>=CONFIG.REQUIRED_PERCENT)m.done=true;
-  save();render();
+  if(!S.videoDone&&videoPct()>=CONFIG.REQUIRED_PERCENT)videoComplete();
+  const now=Date.now();if(now-lastSave>2000){lastSave=now;save();render()}
+});
+v.addEventListener("seeking",()=>{if(!S.videoDone&&!review&&v.currentTime>S.max+2.5){v.currentTime=S.max;toast("لا يمكن تقديم الفيديو ⏩ يُحتسب ما تشاهده فقط")}lastT=v.currentTime});
+v.addEventListener("ratechange",()=>{if(v.playbackRate!==1){v.playbackRate=1;toast("التسريع غير مسموح ⏱️")}});
+v.addEventListener("pause",()=>{save();render()});
+v.addEventListener("ended",()=>{if(S.max>=v.duration-3)mark(S.max-1,v.duration);save();if(!S.videoDone&&videoPct()>=CONFIG.REQUIRED_PERCENT)videoComplete();else if(!S.videoDone)toast(`نسبة المشاهدة ${videoPct()}% — أعد مشاهدة الأجزاء الفائتة`);render()});
+v.addEventListener("error",()=>toast("تعذّر تحميل الفيديو، تحقق من الاتصال وأعد تحميل الصفحة"));
+function seekChapter(i,scroll,force){
+  const t=CH[i].t;
+  if(force)review=true;
+  if(!S.videoDone&&!review&&t>S.max+2.5){toast("لم تصل إلى هذا الفصل بعد — شاهد الفيديو بالترتيب");return}
+  try{v.currentTime=t;lastT=t}catch(e){}
+  if(scroll){const y=v.getBoundingClientRect().top+window.pageYOffset-90;window.scrollTo({top:y,behavior:"smooth"})}
+  try{const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{})}catch(e){}
 }
-function nextPart(){
-  const m=S.parts[S.cur];
-  if(!m.done){toast("شاهد الجزء كاملًا ليُحتسب");return}
-  if(S.cur<NP-1){S.cur++;save();toast(`▶ ينتقل الآن إلى الجزء ${ORD[S.cur]}`);player.loadVideoById({videoId:P[S.cur].id,startSeconds:Math.floor(S.parts[S.cur].max)});render()}
-  else videoComplete();
-}
+document.querySelectorAll("#chapLabels span,#chapters .chap").forEach(el=>el.addEventListener("click",()=>seekChapter(+el.dataset.i,false)));
 function videoComplete(){
-  if(S.videoDone)return;S.videoDone=true;save();render();confetti();renderDoneScreen();
+  if(S.videoDone)return;S.videoDone=true;save();render();confetti();
   if(CONFIG.REQUIRE_VIDEO)buildQuiz();
-  if(!S.quiz.passed){toast("🎉 أحسنت! أكملت الفيديو، انتقل الآن للاختبار");setTimeout(()=>$("#quiz").scrollIntoView({behavior:"smooth"}),1200)}
+  if(!S.quiz.passed){toast("🎉 أحسنت! أكملت الفيديو، انتقل الآن للاختبار")}
 }
-function renderDoneScreen(){
-  if(!fb&&ready)return;
-  setFallback(true);
-  $("#fbTitle").textContent="✅ اكتملت مشاهدة الفيديو";
-  $("#fbText").textContent="يمكنك إعادة مشاهدة أي جزء على يوتيوب، أو الانتقال للاختبار.";
-  $("#fbTimer").textContent="";$("#fbDone").style.display="none";
-}
-
-/* ---------- البديل: المشاهدة على يوتيوب ---------- */
-let awayStart=null,fbTick=null;
-function setFallback(on){
-  fb=on;clearTimeout(watchdog);$("#vbox").classList.toggle("fb",on);
-  if(!on)return;
-  $("#parts").innerHTML=P.map((p,i)=>`<a class="btn btn-yt ${S.seen.includes(i)||S.videoDone?"seen":""}" data-i="${i}" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${p.id}">▶ الجزء ${ORD[i]}${S.seen.includes(i)||S.videoDone?" ✓":""}</a>`).join("");
-  document.querySelectorAll("#parts a").forEach(a=>a.addEventListener("click",()=>{
-    const i=+a.dataset.i;if(!S.seen.includes(i))S.seen.push(i);save();
-    if(!S.videoDone){awayStart=Date.now();clearInterval(fbTick);fbTick=setInterval(updFb,1000)}
-    setTimeout(()=>setFallback(true),100);
-  }));
-  if(!S.videoDone)updFb();
-}
-function updFb(){
-  if(S.videoDone)return;
-  if(awayStart){const now=Date.now();S.away+=(now-awayStart)/1000;awayStart=now;save()}
-  const need=totalDur()*CONFIG.REQUIRED_PERCENT/100,left=Math.max(0,need-S.away),allSeen=S.seen.length===NP;
-  $("#fbTimer").innerHTML=left>0?`${fmt(left)}<small>الوقت المتبقي لتفعيل زر الإكمال</small>`:(allSeen?"✓":"");
-  $("#fbDone").disabled=!(left<=0&&allSeen);
-  $("#fbText").textContent=!allSeen?"افتح الأجزاء الثلاثة على يوتيوب بالترتيب وشاهدها كاملة، ثم عُد لهذه الصفحة.":left>0?"تابع المشاهدة… سيتفعّل زر الإكمال بعد انقضاء مدة الفيديو.":"يمكنك الآن تأكيد إكمال المشاهدة.";
-  render();
-}
-$("#fbDone").onclick=()=>{clearInterval(fbTick);awayStart=null;S.parts.forEach(p=>p.done=true);videoComplete()};
-document.addEventListener("visibilitychange",()=>{if(fb&&!S.videoDone)updFb()});
 
 /* ---------- الاختبار ---------- */
 let order=[],qi=0,correct=0,answers=[];
@@ -683,7 +635,7 @@ function showQ(){
   const opts=shuffle(q.o.map((t,k)=>({t,k})));
   $("#quizBody").innerHTML=`
     <div class="q-top"><span class="k">السؤال ${qi+1} من ${Q.length}</span><div class="q-dots">${Q.map((_,k)=>`<i class="${k<qi?(answers[k]?"r":"w"):k===qi?"cur":""}"></i>`).join("")}</div></div>
-    <span class="q-part">📺 من الجزء ${ORD[q.p]}: ${P[q.p].title}</span>
+    <span class="q-part">📺 من الفصل ${ORD[q.p]}: ${CH[q.p].title}</span>
     <div class="q-text">${q.q}</div>
     <div class="opts" id="opts">${opts.map((o,j)=>`<button class="opt" data-k="${o.k}"><span class="l">${L[j]}</span><span>${o.t}</span></button>`).join("")}</div>
     <div class="fb-msg" id="fbMsg"></div>
@@ -697,7 +649,8 @@ function answer(k,btn){
   if(!ok)btn.classList.add("wrong");
   answers.push(ok);if(ok)correct++;
   const m=$("#fbMsg");m.className="fb-msg show "+(ok?"ok":"no");
-  m.innerHTML=ok?`<b>✅ إجابة صحيحة</b>${q.why}`:`<b>❌ إجابة خاطئة — التصحيح: ${q.o[q.a]}</b>${q.why}<div style="margin-top:6px;font-weight:700">↩ راجع الجزء ${ORD[q.p]} من الفيديو: ${P[q.p].title}</div>`;
+  m.innerHTML=ok?`<b>✅ إجابة صحيحة</b>${q.why}`:`<b>❌ إجابة خاطئة — التصحيح: ${q.o[q.a]}</b>${q.why}<div style="margin-top:6px;font-weight:700">↩ راجع الفصل ${ORD[q.p]} من الفيديو: ${CH[q.p].title}</div><button class="q-jump" data-ch="${q.p}">▶ شاهد هذا الفصل</button>`;
+  const qj=m.querySelector(".q-jump");if(qj)qj.onclick=()=>seekChapter(+qj.dataset.ch,true,true);
   $("#qNext").style.display="inline-flex";
   $("#qNext").onclick=()=>{qi++;if(qi<Q.length)showQ();else finishQuiz()};
 }
@@ -725,20 +678,14 @@ document.querySelectorAll("#pledges input").forEach(cb=>{
   cb.onchange=()=>{const k=+cb.dataset.k;S.pledges=cb.checked?[...new Set([...S.pledges,k])]:S.pledges.filter(x=>x!==k);save();render()};
 });
 const pledgesDone=()=>S.pledges.length===CONFIG.PLEDGES.length;
-$("#iSite").innerHTML=`<option value="">— اختر —</option>`+CONFIG.SITES.map(s=>`<option>${s}</option>`).join("");
-if(S.user){$("#iName").value=S.user.name;$("#iPhone").value=S.user.phone;$("#iEmp").value=S.user.emp||"";$("#iSite").value=S.user.site}
-function normPhone(p){
-  p=(p||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g,"");
-  if(p.startsWith("00966"))p="0"+p.slice(5);else if(p.startsWith("966"))p="0"+p.slice(3);else if(p.startsWith("5")&&p.length===9)p="0"+p;
-  return /^05\d{8}$/.test(p)?p:null;
-}
+if(S.user){$("#iEmp").value=S.user.emp||""}
+function normEmp(p){p=(p||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/\s/g,"");return /^\d{3,15}$/.test(p)?p:null}
 $("#regForm").onsubmit=e=>{
   e.preventDefault();
-  const name=$("#iName").value.trim().replace(/\s+/g," "),phone=normPhone($("#iPhone").value),site=$("#iSite").value,emp=$("#iEmp").value.trim();
-  const okN=name.split(" ").length>=3&&name.length>=8;
-  $("#fName").classList.toggle("invalid",!okN);$("#fPhone").classList.toggle("invalid",!phone);$("#fSite").classList.toggle("invalid",!site);
-  if(!okN||!phone||!site)return toast("يرجى تصحيح الحقول المظللة");
-  $("#iPhone").value=phone;S.user={name,phone,site,emp};
+  const emp=normEmp($("#iEmp").value);
+  $("#fEmp").classList.toggle("invalid",!emp);
+  if(!emp)return toast("يرجى إدخال رقم وظيفي صحيح");
+  $("#iEmp").value=emp;S.user={emp};
   if(!S.certNo){S.certNo="WS-SEC-"+new Date().getFullYear()+"-"+Math.random().toString(36).slice(2,7).toUpperCase();S.certDate=new Date().toISOString()}
   S.sent=true;save();render();showCert(true);toast("🎓 مبروك! شهادتك جاهزة");
 };
@@ -746,7 +693,7 @@ $("#regForm").onsubmit=e=>{
 /* ---------- الشهادة ---------- */
 function showCert(scroll){
   const u=S.user,d=new Date(S.certDate);
-  $("#cName").textContent=u.name;$("#cNo").textContent=S.certNo;$("#cSite").textContent=u.site;$("#cScore").textContent=S.quiz.score+"%";
+  $("#cName").textContent=u.emp;$("#cNo").textContent=S.certNo;$("#cSite").textContent=S.quiz.score+"%";$("#cScore").textContent=S.quiz.score+"%";
   $("#cDate").textContent=d.toLocaleDateString("ar-SA-u-ca-gregory-nu-latn",{year:"numeric",month:"long",day:"numeric"})+" م";
   try{$("#cHijri").textContent=d.toLocaleDateString("ar-SA-u-ca-islamic-umalqura-nu-latn",{year:"numeric",month:"long",day:"numeric"})}catch(e){}
   $("#certSec").classList.add("show");
@@ -762,7 +709,7 @@ async function drawCert(){
   try{await Promise.all(["400 40px Tajawal","700 40px Tajawal","900 40px Tajawal"].map(f=>document.fonts.load(f)))}catch(e){}
   const W=2000,H=1414,c=document.createElement("canvas");c.width=W;c.height=H;
   const x=c.getContext("2d"),F="Tajawal, 'Segoe UI', Tahoma, Arial, sans-serif";
-  const u=S.user||{name:"—",site:"—"},d=new Date(S.certDate||Date.now());
+  const u=S.user||{emp:"—"},d=new Date(S.certDate||Date.now());
   x.fillStyle="#fff";x.fillRect(0,0,W,H);
   x.strokeStyle="#26292d";x.lineWidth=5;rr(x,0,34,34,W-68,H-68,26);x.stroke();
   x.strokeStyle="#e08a2a";x.lineWidth=2;rr(x,0,50,50,W-100,H-100,18);x.stroke();
@@ -774,8 +721,8 @@ async function drawCert(){
   T("دورة تدريبية للأمن الصناعي",W-130,245,"500 34px","#5d6d7e","right");
   x.direction="ltr";T("CERTIFICATE OF COMPLETION",W/2,400,"900 32px","#e08a2a");x.direction="rtl";
   T("شهادة اجتياز",W/2,525,"900 104px","#26292d");
-  T("تشهد شركة طويق للحراسات الأمنية بأن الموظف",W/2,625,"500 40px","#5d6d7e");
-  T(u.name,W/2,745,"900 88px","#d9822b");
+  T("تشهد شركة طويق للحراسات الأمنية بأن الموظف صاحب الرقم الوظيفي",W/2,625,"500 40px","#5d6d7e");
+  x.direction="ltr";T(String(u.emp),W/2,745,"900 92px","#d9822b");x.direction="rtl";
   x.strokeStyle="#ece6de";x.lineWidth=3;x.beginPath();x.moveTo(W/2-480,790);x.lineTo(W/2+480,790);x.stroke();
   x.font="500 38px "+F;
   const body=`قد أتمّ بنجاح الدورة التدريبية للأمن الصناعي المقررة على الموظفين الجدد، باجتياز اختبار التحقق بنسبة ${S.quiz.score}%، والتوقيع على تعهد الالتزام بأنظمة الأمن والسلامة.`;
@@ -783,7 +730,7 @@ async function drawCert(){
   const gd=d.toLocaleDateString("ar-SA-u-ca-gregory-nu-latn",{year:"numeric",month:"long",day:"numeric"})+" م";
   let hj="";try{hj=d.toLocaleDateString("ar-SA-u-ca-islamic-umalqura-nu-latn",{year:"numeric",month:"long",day:"numeric"})}catch(e){}
   T("رقم الشهادة",W-150,1110,"500 32px","#5d6d7e","right");T(S.certNo||"—",W-150,1165,"800 38px","#26292d","right");
-  T("جهة العمل",W-150,1235,"500 32px","#5d6d7e","right");T(u.site,W-150,1290,"800 38px","#26292d","right");
+  T("درجة الاختبار",W-150,1235,"500 32px","#5d6d7e","right");T(S.quiz.score+"%",W-150,1290,"800 38px","#26292d","right");
   T("تاريخ الإصدار",150,1110,"500 32px","#5d6d7e","left");T(gd,150,1165,"800 38px","#26292d","left");
   T("الموافق",150,1235,"500 32px","#5d6d7e","left");T(hj,150,1290,"800 38px","#26292d","left");
   const cx=W/2,cy=1195;
@@ -799,7 +746,7 @@ async function exportCert(btn){
   try{
     const cv=await drawCert();$("#dlPreview").src=cv.toDataURL("image/png");
     certFile=null;
-    try{const bl=await new Promise(r=>cv.toBlob(r,"image/png"));const f=new File([bl],"شهادة-"+(S.user?S.user.name.split(" ").slice(0,2).join("-"):"الدورة")+".png",{type:"image/png"});
+    try{const bl=await new Promise(r=>cv.toBlob(r,"image/png"));const f=new File([bl],"شهادة-"+(S.user?S.user.emp:"الدورة")+".png",{type:"image/png"});
       if(navigator.canShare&&navigator.canShare({files:[f]}))certFile=f}catch(_){}
     $("#dlShare").style.display=certFile?"block":"none";
     $("#dlModal").classList.add("show")}
@@ -827,7 +774,7 @@ document.addEventListener("click",e=>{
   try{window.scrollTo({top:y,behavior:"smooth"})}catch(_){window.scrollTo(0,y)}
 });
 /* تشغيل */
-render();initPlayer();
+render();
 if(quizOpen())buildQuiz();
 </script>
 </body>
