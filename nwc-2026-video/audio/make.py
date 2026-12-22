@@ -65,8 +65,9 @@ mus=load('music.mp3')[int(SKIP*SR):]
 # تمديد الموسيقى: إعادة 8 مازورات (56–64) بوصلة ناعمة عند أول الضربة
 _b=int(BAR*SR);_x=int(.03*SR);_e,_s=64*_b,56*_b;_k=np.linspace(0,1,2*_x)[:,None];_j=mus[_e-_x:_e+_x]*np.cos(_k*np.pi/2)+mus[_s-_x:_s+_x]*np.sin(_k*np.pi/2)
 mus=np.concatenate([mus[:_e-_x],_j,mus[_s+_x:]])
-# «لبيك اللهم لبيك» بلا موسيقى: مازورة صمت داخل العبارة ثم تكمل الموسيقى من موضعها
-_l=int((ST['labb']+3)*_b);mus=np.concatenate([mus[:_l],np.zeros((_b,2),np.float32),mus[_l:]]);mus=np.pad(mus,((0,max(0,N-len(mus))),(0,0)))[:N]
+# «لبيك اللهم لبيك» بلا موسيقى: مازورتا صمت داخل العبارة ثم تكمل الموسيقى من موضعها
+_c0,_c1=6*_b,7*_b;_j=mus[_c0-_x:_c0+_x]*np.cos(_k*np.pi/2)+mus[_c1-_x:_c1+_x]*np.sin(_k*np.pi/2);mus=np.concatenate([mus[:_c0-_x],_j,mus[_c1+_x:]])  # حذف مازورة من التمهيد قبل الانطلاقة
+_l=int((ST['labb']+2)*_b);mus=np.concatenate([mus[:_l],np.zeros((2*_b,2),np.float32),mus[_l:]]);mus=np.pad(mus,((0,max(0,N-len(mus))),(0,0)))[:N]
 tt=np.arange(N)/SR
 def env(pts):return np.interp(tt,[p[0] for p in pts],[p[1] for p in pts])
 L=at('labb');HJ=at('hajj');DR=HJ+4.125;ZT=at('ztai')
@@ -76,7 +77,7 @@ low=np.frombuffer(_o,np.float32).reshape(-1,2).copy();low=np.pad(low,((0,max(0,l
 _h=lambda x:np.abs(x.mean(1))[:len(x)//480*480].reshape(-1,480).mean(1);_p,_q=_h(seg),_h(low);_c=[(float(np.dot(_p[20:-20],np.roll(_q,s)[20:-20])),s) for s in range(-15,16)];print('pitch lag (x10ms)',max(_c)[1]);low=np.roll(low,max(_c)[1]*480,axis=0)
 w=env([(HJ+3,0),(HJ+3.02,1),(ZT-.03,1),(ZT+.03,0)])[a0:a1,None];mus=mus.copy();mus[a0:a1]=seg*(1-w)+low*w
 MV=.74
-lvl=env([(0,1.5),(6,1.7),(12,1.15),(HJ-.32,1.15),(HJ-.12,0),(DR-.03,0),(DR,MV),(HJ+15.6,MV),(ZT,1),(BARS*BAR,1)]);mus*=lvl[:,None]
+lvl=env([(0,1.5),(6,1.7),(10.5,1.15),(HJ-.32,1.15),(HJ-.12,0),(DR-.03,0),(DR,MV),(HJ+15.6,MV),(ZT,1),(BARS*BAR,1)]);mus*=lvl[:,None]
 # التلبية: تسجيل حقيقي، قراءة واحدة كاملة دون تعديل في الطبقة أو السرعة (تنقية خفيفة، وتنخفض قليلًا مع دخول الموسيقى)
 v=flt(load('talbiyah.mp3'),75,'high');v*=.2/np.sqrt((v**2).mean())
 i0=int((HJ-.07+.2)*SR);v*=np.interp(np.arange(len(v))/SR+i0/SR-HJ,[0,3.9,4.2],[1,1,.78])[:,None];bus['voice'][i0:i0+len(v)]+=v
@@ -93,10 +94,13 @@ for i in range(8):put('drum',taiko(60+i*4,.4),4.5+i*.1875,.2+.06*i)
 put('fx',whoosh(1,.6,300,8000),4.8,.8);put('drum',taiko(66,.6),5.7,.6)
 # نبض القطاع الغربي
 q=3.3
-while q<5.8:put('fx',heart(),at('kmap',q),1.1);put('fx',heart(),at('kmap',q+.2),.7);q+=.75
-put('fx',whoosh(1.5,.8,200,5000),at('kmap',1.9),.7);put('drum',imp(),at('kmap',3.45),.6);put('fx',riser(1.3),at('kmap',4.7),.7)
-put('drum',imp(),at('kmap',6),1);put('drum',braam(26),at('kmap',6),.6);put('drum',crash(),at('kmap',6),.6)
-for i in range(3):put('fx',ping([1174,1318,1568][i]),at('kmap',7.2+i*.3),.25)
+while q<4.2:put('fx',heart(),at('kmap',q),1.1);put('fx',heart(),at('kmap',q+.2),.7);q+=.75
+put('fx',whoosh(1.5,.8,200,5000),at('kmap',1.9),.7);put('drum',imp(),at('kmap',3.45),.6);put('fx',riser(1.3),at('kmap',3.2),.7)
+put('drum',imp(),at('kmap',4.5),1);put('drum',braam(26),at('kmap',4.5),.6);put('drum',crash(),at('kmap',4.5),.6)
+for i in range(3):put('fx',ping([1174,1318,1568][i]),at('kmap',5.7+i*.3),.25)
+# فاصل الخريطة قبل التصاريح: دوران التوهج ثم انطباقه على القطاع
+put('fx',whoosh(1.1,.8,300,7500),at('kz',-.1),.6);put('fx',riser(.9),at('kz',.05),.35);put('drum',imp(),at('kz',.95),.8);put('fx',ping(880),at('kz',.95),.25)
+for i in range(3):put('fx',bell([79,83,86][i],.5),at('kz',.98+i*.1),.2)
 for n,_,tr in TL[1:]:
   t=at(n);big=tr=='dive' and n!='hajj';put('fx',whoosh(1.0 if big else .8,.6),t-(.6 if big else .45),.3 if tr=='dip' or n=='hajj' else .6)
   if tr!='dip' and n!='hajj':put('drum',imp(),t+.03,.55 if big else .32)
