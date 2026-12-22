@@ -43,7 +43,8 @@ async function loadAll(){
  const names='jed_night jed_sunset haram kaabanight warehouse treat07 g_tank g_room g_patrol g_permit g_cam g_team g_mina g_taif'.split(' ');
  await Promise.all(names.map(async n=>{const i=new Image();i.src=`img/${n}.jpg`;await i.decode();IM[n]=grade(i,...(TINT[n]||['#0a6f9a',.45]))}));
  await Promise.all([400,700,900].map(w=>document.fonts.load(`${w} 60px Alexandria`,'أبجد ٠١٢٪ 0')));
- await new Promise(r=>{const i=new Image();i.onload=()=>{IM.logo=i;r()};i.onerror=()=>r();i.src='img/logo.png'});
+ const tint=(i,c)=>{const g=mk(i.width,i.height);g.drawImage(i,0,0);g.globalCompositeOperation='source-in';g.fillStyle=c;g.fillRect(0,0,9999,9999);return g.canvas};
+ await Promise.all(['mark','wordmark'].map(async n=>{const i=new Image();i.src=`img/${n}.png`;await i.decode();IM[n]=i;IM[n+'_d']=tint(i,'#0C2F63')}));
  GR=[0,1,2,3].map(k=>{const g=mk(540,960),d=g.createImageData(540,960);for(let i=0;i<d.data.length;i+=4){const v=rnd(i*.37+k*999)*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=16}g.putImageData(d,0,0);return g.canvas});
 }
 // خلفيات

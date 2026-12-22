@@ -12,16 +12,19 @@ function pulseAt(t,at,s=6){return t<at?0:Math.exp(-(t-at)*s)}
 function check(g,x,y,r,k,col=C.mint){if(k<=0)return;g.save();g.translate(x,y);g.scale(k,k);g.fillStyle=col;g.beginPath();g.arc(0,0,r,0,TAU);g.fill();g.strokeStyle='#fff';g.lineWidth=r*.22;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(-r*.42,r*.04);g.lineTo(-r*.1,r*.36);g.lineTo(r*.44,-r*.32);g.stroke();g.restore()}
 function curve(g,pts){g.beginPath();pts.forEach(([x,y],i)=>{if(!i)return g.moveTo(x,y);const[a,b]=pts[i-1],m=(a+x)/2;g.bezierCurveTo(m,b,m,y,x,y)})}
 
-// ————— لوحتا الشعار واسم الإدارة —————
-const PW=350,PH=124;
-function plate(g,kind,cx,cy,s,ry=0,al=1){if(al<=0)return;const c=Math.cos(ry);g.save();g.globalAlpha*=al;g.translate(cx,cy);g.scale(s*Math.max(.02,Math.abs(c)),s);g.shadowColor='rgba(0,14,30,.45)';g.shadowBlur=26*s;g.shadowOffsetY=8*s;g.fillStyle=lin(g,0,-PH/2,0,PH/2,[0,'#FFFFFF'],[1,'#EAF4F9']);rr(g,-PW/2,-PH/2,PW,PH,26);g.fill();g.shadowColor='transparent';
- if(kind=='logo'){if(IM.logo){const i=IM.logo,q=Math.min((PW-36)/i.width,(PH-20)/i.height);g.imageSmoothingQuality='high';g.drawImage(i,-i.width*q/2,-i.height*q/2,i.width*q,i.height*q)}else txt(g,DATA.company,0,13,fit(g,DATA.company,40,PW-40),CP.jed.l,{w:900})}
- else{g.fillStyle=lin(g,0,-34,0,34,[0,CP.mak.l],[1,CP.tai.l]);rr(g,PW/2-22,-36,6,72,3);g.fill();txt(g,DATA.dept,PW/2-36,-6,fit(g,DATA.dept,33,PW-62),CP.jed.l,{w:900,a:'right'});txt(g,DATA.sector,PW/2-36,36,29,CP.tai.l,{w:700,a:'right'})}g.restore()}
-const LG=[W-34-PW/2,172],DP=[34+PW/2,172],DUR=TL.reduce((a,x)=>a+x[1],0)*BAR;
-function plates(g,T){const e=T-(DUR-6);
- if(T<1.35)return;const inn=P(T,1.4,1.5,'in'),fly=P(T,4.85,.85,'io'),back=e>0?P(e,.35,.9,'io'):0,al=cl((T-1.4)/.3)*(1-P(e,5.5,.45,'lin')*(e>0));
- const cen=[[W/2,790],[W/2,1100]],A=[LG,DP];['logo','dept'].forEach((k,i)=>{const d=i?-1:1;let x,y,s,r;if(T<4.85){const o=T<2.9?inn:1,a=(1-o)*2.2;x=W/2+d*Math.sin(a)*980;y=lerp(cen[i][1]+d*0,945,Math.sin(Math.PI*cl((T-2.6)/.6))*.9*(T>2.6&&T<3.2?1:0));y+=(1-o)*d*-420;s=lerp(.75,2.15,o)*(1+.05*pulseAt(T,3,5));r=(1-o)*TAU*d}else{const q=e>0?1-back:fly,arc=Math.sin(Math.PI*q)*110*(i?1:-1);x=lerp(W/2,A[i][0],q)+arc*.4;y=lerp(e>0?[640,950][i]:cen[i][1],A[i][1],q)+(i?arc*.6:0);s=lerp(2.15,1,q);r=Math.sin(Math.PI*q)*.7}
-  if(T<2.95||(T>4.85&&T<5.7))for(let n=5;n>0;n--){const b=n*.03;glow(g,x+d*n*46*(T<2.95?1-inn+.2:.6),y,110,'#7FD9FF',.12)}plate(g,k,x,y,s,r,al)})}
+// ————— الشعار الرسمي واسم الإدارة (الترويسة) —————
+const DUR=TL.reduce((a,x)=>a+x[1],0)*BAR,LW=378,HY=146;
+const LIGHT=(()=>{let b=0;return TL.map(([n,k])=>{const o=[n,b*BAR,(b+k)*BAR];b+=k;return o}).filter(x=>x[0]=='donut'||x[0]=='index')})(),lightAt=T=>Math.max(0,...LIGHT.map(([,a,b])=>cl((T-a+.12)/.2)*cl((b+.08-T)/.2)));
+// open: انبثاق الاسم من الرمز (0 الرمز وحده في المنتصف، 1 الشعار كاملًا)
+function logo(g,cx,cy,w,open,rot,al,li){if(al<=0)return;const M=IM.mark,D=IM.wordmark,u=w/(M.width+D.width),mw=M.width*u,h=M.height*u,mx=lerp(cx,cx+w/2-mw/2,open),dw=D.width*u;g.save();g.globalAlpha*=al;g.imageSmoothingQuality='high';if(li<.5){g.shadowColor='rgba(0,12,28,.6)';g.shadowBlur=.05*w}
+ const put=(m,d,a)=>{if(a<=0)return;g.save();g.globalAlpha*=a;if(open>0){g.save();g.beginPath();g.rect(mx-mw/2-dw*open-20,cy-h,dw*open+20,h*2);g.clip();g.drawImage(d,mx-mw/2-dw+(1-open)*dw*.5,cy-h/2,dw,h);g.restore()}g.translate(mx,cy);g.rotate(rot);g.drawImage(m,-mw/2,-h/2,mw,h);g.restore()};put(M,D,1-li);put(IM.mark_d,IM.wordmark_d,li);g.restore()}
+function dept(g,cx,cy,s,al,li){if(al<=0)return;const w=300;g.save();g.globalAlpha*=al;g.translate(cx,cy);g.scale(s,s);if(li<.5){g.shadowColor='rgba(0,12,28,.6)';g.shadowBlur=16*s}g.fillStyle=li<.5?'#4CC9F5':CP.tai.l;rr(g,w/2-5,-38,5,76,2);g.fill();txt(g,DATA.dept,w/2-22,-5,fit(g,DATA.dept,34,w-24),li<.5?'#fff':CP.jed.l,{w:900,a:'right'});txt(g,DATA.sector,w/2-22,35,29,li<.5?'#7FDCFF':CP.tai.l,{a:'right'});g.restore()}
+function plates(g,T){const e=T-(DUR-6),li=lightAt(T);if(T<1.35)return;const back=e>0?P(e,.35,.9,'io'):0,fly=P(T,4.85,.85,'io'),q=e>0?1-back:fly,al=cl((T-1.4)/.3)*(e>0?1-P(e,5.5,.45,'lin'):1),HX=W-46-LW/2,DX=46+150;
+ if(T>5&&(e<0||q>0)&&li<1){g.fillStyle=lin(g,0,0,0,330,[0,`rgba(1,12,26,${.62*q*(1-li)})`],[1,'rgba(1,12,26,0)']);g.fillRect(0,0,W,330)}
+ if(T<4.85){const u=P(T,1.4,1.6,'in'),o=P(T,3.02,.55,'out5'),a=(1-u)*2,LX=W/2+Math.sin(a)*900,LY=lerp(945-(1-u)*520,820,o),DX0=W/2-Math.sin(a)*900,DY=lerp(945+(1-u)*520,1110,o);
+  if(T<3)for(let n=6;n>0;n--){glow(g,LX+n*40*(1-u)+n*6,LY-n*22*(1-u),150,'#7FD9FF',.13);glow(g,DX0-n*40*(1-u)-n*6,DY+n*22*(1-u),150,'#2FD3BC',.11)}
+  const k=1+.06*pulseAt(T,3.02,5);dept(g,DX0,DY,lerp(1.5,2.5,T<3?u*.6:o*.4+.6)*k,al*(T<3?1-P(T,2.85,.15)*.4:1),0);logo(g,LX,LY,lerp(700,860,o)*k,o,(1-u)*-9,al,0);return}
+ const arc=Math.sin(Math.PI*q)*90,cy=e>0?[640,900]:[820,1110];logo(g,lerp(W/2,HX,q),lerp(cy[0],HY,q)+arc*.3,lerp(860,LW,q),1,e>0?-TAU*(1-back)*(e>.3?1:0)*(back>0&&back<1?1:0):TAU*fly,al,li);dept(g,lerp(W/2,DX,q),lerp(cy[1],HY,q)-arc*.3,lerp(2.5,1,q),al,li)}
 S.intro=(g,t)=>{ph(g,'g_tank',t,{z:1.25,v:-.03,d:.4,top:.4});g.fillStyle=`rgba(1,10,22,${lerp(1,.3,P(t,0,1.1))+.32*P(t,2.8,.4)})`;g.fillRect(0,0,W,H);
  // مسح ضوئي يكشف المنشأة ثم جسيمات تتجمع في المنتصف
  g.save();g.globalCompositeOperation='lighter';const sx=lerp(-700,1800,P(t,.1,1.7,'io'));g.fillStyle=lin(g,sx-420,0,sx+420,300,[0,'rgba(60,170,230,0)'],[.5,'rgba(150,225,255,.32)'],[1,'rgba(60,170,230,0)']);g.fillRect(0,0,W,H);g.restore();flare(g,sx,620,.8*(1-P(t,1.5,.4)));
