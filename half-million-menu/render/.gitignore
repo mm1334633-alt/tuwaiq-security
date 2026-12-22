@@ -1,0 +1,6 @@
+out/
+st/
+__pycache__/
+t_*.png
+o_*.png
+cup.png
