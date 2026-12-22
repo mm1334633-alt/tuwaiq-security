@@ -60,21 +60,28 @@ def tick():t=T(.03);return np.sin(2*np.pi*2300*t)*np.exp(-t*180)
 def ping(f):t=T(1.1);return np.sin(2*np.pi*f*t)*np.exp(-t*5)*np.minimum(1,t*300)
 
 def load(f):return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',HERE+'/src/'+f,'-ac','2','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).reshape(-1,2).copy()
-SKIP=.72   # أول ضربة في الموسيقى تقع عند بداية الفيديو، والضربة الأخيرة عند 118.5ث بعد التمديد
+SKIP=.72   # أول ضربة في الموسيقى تقع عند بداية الفيديو، والضربة الأخيرة عند 121.5ث بعد التمديد
 mus=load('music.mp3')[int(SKIP*SR):]
 # تمديد الموسيقى: إعادة 8 مازورات (56–64) بوصلة ناعمة عند أول الضربة
 _b=int(BAR*SR);_x=int(.03*SR);_e,_s=64*_b,56*_b;_k=np.linspace(0,1,2*_x)[:,None];_j=mus[_e-_x:_e+_x]*np.cos(_k*np.pi/2)+mus[_s-_x:_s+_x]*np.sin(_k*np.pi/2)
 mus=np.concatenate([mus[:_e-_x],_j,mus[_s+_x:]])
-# التلبية بلا موسيقى: تتوقف الموسيقى 3 مازورات أثناءها ثم تكمل من موضعها
-_l=int((ST['labb']+3)*_b);mus=np.concatenate([mus[:_l],np.zeros((3*_b,2),np.float32),mus[_l:]]);mus=np.pad(mus,((0,max(0,N-len(mus))),(0,0)))[:N]
+# التلبية بلا موسيقى: تتوقف الموسيقى 5 مازورات أثناءها ثم تكمل من موضعها
+_l=int((ST['labb']+3)*_b);mus=np.concatenate([mus[:_l],np.zeros((5*_b,2),np.float32),mus[_l:]]);mus=np.pad(mus,((0,max(0,N-len(mus))),(0,0)))[:N]
 tt=np.arange(N)/SR
 def env(pts):return np.interp(tt,[p[0] for p in pts],[p[1] for p in pts])
 # الموسيقى تنخفض للتلبية قبل دخول الحج ثم تعود تدريجيًا
 L=at('labb');HJ=at('hajj')
-lvl=env([(0,1.5),(6,1.7),(12,1.15),(L-1.1,1),(L-.3,0),(HJ-.3,0),(HJ+1,.1),(HJ+7.2,.13),(HJ+8.6,1),(BARS*BAR,1)]);mus*=lvl[:,None]
+lvl=env([(0,1.5),(6,1.7),(12,1.15),(L-.6,1),(L+.3,.55),(L+2.9,0),(HJ+6.4,0),(HJ+8.4,1),(BARS*BAR,1)]);mus*=lvl[:,None]
 # التلبية: تسجيل حقيقي، قراءة واحدة كاملة دون تعديل في الطبقة أو السرعة (تنقية خفيفة فقط)
 v=flt(load('talbiyah.mp3'),75,'high');v*=.18/np.sqrt((v**2).mean())
-i0=int((L-.07+.2)*SR);bus['voice'][i0:i0+len(v)]+=v
+LT=3;i0=int((L+LT-.07+.2)*SR);bus['voice'][i0:i0+len(v)]+=v
+# طبقة موسيقية خفيفة تحت التلبية: أوتار ممتدة على مقام القراءة (دو وخامستها) بلا إيقاع
+_d=HJ+9-(L+1.2);t=T(_d);pad=np.zeros((len(t),2))
+for n,a,r in((36.1,.8,.05),(43.1,.45,.07),(48.1,.7,.09),(55.1,.42,.06),(60.1,.3,.11),(67.1,.16,.08),(72.1,.09,.13)):
+  for k in range(4):
+    f=440*2**((n-69+R.uniform(-.06,.06))/12);p=R.uniform(0,6.28);w=sum(np.sin(2*np.pi*f*h*t+p*h+.25*np.sin(2*np.pi*4.6*t+p))/h**1.7 for h in range(1,7))*(1+.35*np.sin(2*np.pi*r*t+p));g=R.uniform(.25,.75);pad+=a*w[:,None]*np.array([g,1-g])
+pad=flt(flt(pad,1500),70,'high')*np.interp(t,[0,2.2,_d-2.6,_d],[0,1,1,0])[:,None];pad*=.034/np.sqrt((pad**2).mean());j0=int((L+1.2)*SR);bus['voice'][j0:j0+len(pad)]+=pad
+put('drum',imp(),L+.15,.45);put('fx',whoosh(.9,.6,200,4000),L-.35,.35);put('fx',bell(84,1.6),L+.3,.16);put('fx',whoosh(.9,.75,300,5000),L+2.1,.22)
 # الافتتاح: التقاء اللوحتين ثم انطلاقهما إلى الزوايا
 put('fx',whoosh(1.7,.55,200,6000),.05,.5);put('fx',riser(1.6),1.4,.5);put('fx',whoosh(1.5,.93,200,6500),1.5,.9)
 put('drum',imp(),3,1.1);put('drum',braam(26),3,.75);put('drum',crash(),3,.6);put('fx',ping(880),3.02,.25)
@@ -87,7 +94,7 @@ put('fx',whoosh(1.5,.8,200,5000),at('kmap',1.9),.7);put('drum',imp(),at('kmap',3
 put('drum',imp(),at('kmap',6),1);put('drum',braam(26),at('kmap',6),.6);put('drum',crash(),at('kmap',6),.6)
 for i in range(3):put('fx',ping([1174,1318,1568][i]),at('kmap',7.2+i*.3),.25)
 for n,_,tr in TL[1:]:
-  t=at(n);big=tr=='dive';put('fx',whoosh(1.0 if big else .8,.6),t-(.6 if big else .45),.3 if tr=='dip' else .6)
+  t=at(n);big=tr=='dive' and n!='hajj';put('fx',whoosh(1.0 if big else .8,.6),t-(.6 if big else .45),.3 if tr=='dip' or n=='hajj' else .6)
   if tr!='dip' and n!='hajj':put('drum',imp(),t+.03,.55 if big else .32)
 for n in('zjed','zmak','ztai'):put('fx',whoosh(1.2,.8,250,5500),at(n,.35),.5);put('drum',imp(),at(n,1),.6);put('fx',ping(1318),at(n,1.35),.22)
 def count(t,d=.9,g=.13):
