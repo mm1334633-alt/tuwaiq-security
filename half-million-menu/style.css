@@ -25,6 +25,7 @@ a{color:inherit}.defs{position:absolute}
 .hero h1{font-size:clamp(3.4rem,7.6vw,7.4rem);line-height:1;margin-bottom:18px}
 .hero p{font-size:clamp(1rem,1.3vw,1.2rem);max-width:30ch}
 .hero-act{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.hero .concept{font-size:.88rem;margin-top:16px}
 
 /* nav */
 .bar{position:sticky;top:0;z-index:20;background:var(--nb,var(--tan));color:var(--ni,var(--ink));transition:background .5s,color .5s}
