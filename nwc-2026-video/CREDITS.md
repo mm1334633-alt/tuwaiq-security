@@ -16,4 +16,4 @@
 - الصور `src/img/g_*.jpg`: مشاهد تمثيلية وليست لمواقع الشركة أو منسوبيها.
 - الموسيقى `audio/src/music.mp3` وصوت التلبية `audio/src/talbiyah.mp3`.
 
-الخط Alexandria برخصة OFL، والأيقونات Phosphor برخصة MIT، والرسوم المجسمة بمكتبة three.js برخصة MIT.
+خطا Lalezar وEl Messiri برخصة OFL، والأيقونات Phosphor برخصة MIT، والرسوم المجسمة بمكتبة three.js برخصة MIT.
