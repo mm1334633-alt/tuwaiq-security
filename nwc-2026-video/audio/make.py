@@ -6,7 +6,7 @@ HERE=os.path.dirname(os.path.abspath(__file__));src=open(HERE+'/../src/timeline.
 BAR=float(re.search(r'BAR=([\d.]+)',src)[1]);TL=json.loads(re.search(r'TL=(\[.*\]);',src,re.S)[1]);ST={};bar=0
 for n,b,tr in TL:ST[n]=bar;bar+=b
 BARS=bar;SR=48000;B=BAR/4;N=int(BARS*BAR*SR);R=np.random.default_rng(11);at=lambda n,t=0:ST[n]*BAR+t
-bus={k:np.zeros((N+SR*5,2),np.float32) for k in('drum','fx','voice')}
+bus={k:np.zeros((N+SR*5,2),np.float32) for k in('drum','fx','voice','near','far')}
 def flt(x,f,k='low',o=2):return sosfilt(butter(o,f,k,fs=SR,output='sos'),x,axis=0)
 def put(b,x,t,g=1,p=0):
   i=int(t*SR)
@@ -66,13 +66,28 @@ tt=np.arange(N)/SR
 def env(pts):return np.interp(tt,[p[0] for p in pts],[p[1] for p in pts])
 # الموسيقى تنخفض للتلبية قبل دخول الحج ثم تعود تدريجيًا
 L=at('labb');HJ=at('hajj')
-lvl=env([(0,1.5),(6,1.7),(12,1.15),(L-.9,1),(L-.1,.1),(HJ-.3,.12),(HJ+.2,.42),(L+9.8,.45),(L+11.3,1),(BARS*BAR,1)]);mus*=lvl[:,None]
+lvl=env([(0,1.5),(6,1.7),(12,1.15),(L-1.1,1),(L-.35,.03),(HJ-.4,.03),(HJ+.5,.26),(L+9.9,.3),(L+11.4,1),(BARS*BAR,1)]);mus*=lvl[:,None]
 # التلبية: صوت رئيسي ومن خلفه جموع الحجاج
-v=load('talbiyah.mp3').mean(1);v=flt(v/np.abs(v).max(),90,'high')
-def pitch(x,r):return np.interp(np.arange(0,len(x)-1,r),np.arange(len(x)),x)
-t0=L-.75;put('voice',v,t0,1.0)
-for i in range(16):
-  r=[.88,.92,.95,.98,1.03,1.06,.9,1.0][i%8]*(1+.012*R.standard_normal());put('voice',flt(pitch(v,r),[180,3400],'band'),t0+.05+R.random()*.28,.17,R.uniform(-.95,.95))
+v=load('talbiyah.mp3').mean(1);v=flt(v/np.abs(v).max(),85,'high')
+def comp(x,th=.16,ra=3.2,rel=.12):
+  e=np.sqrt(np.maximum(flt(x**2,1/rel/2,o=1),1e-9));return x*np.minimum(1,(e/th)**(1/ra-1))
+# الملبّي: دفء في القرار، وضوح في الحروف، وتوازن بين الكلمات
+lead=v+.35*flt(v,[110,240],'band',1)-.3*flt(v,[280,480],'band',1)+.55*flt(v,[2400,5200],'band',1)+.35*flt(v,7000,'high',1)
+lead=comp(lead);lead/=np.abs(lead).max()
+def shift(p,s=1.):  # طبقة صوت مختلفة بالتوقيت نفسه
+  o=subprocess.run(['ffmpeg','-v','error','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-af',f'rubberband=pitch={p}:tempo={s}:formant=shifted','-f','f32le','-'],input=v.astype(np.float32).tobytes(),capture_output=True,check=True).stdout
+  return comp(np.frombuffer(o,np.float32).astype(float))
+crowd=[shift(p,1+.012*R.standard_normal()) for p in(.8,.84,.87,.9,.93,.96,.98,1.02,1.05,1.08,1.12,1.17)]
+t0=L-.75;put('voice',lead,t0,1.15)
+swell=lambda n:np.interp(np.arange(n)/SR,[0,1.2,2.8,6,9.5,11],[.35,.7,1,1.1,1,.9])
+def choir(at0,g,parts=None):
+  for n,(cnt,band,lag,gain,wide) in enumerate([(10,[140,5200],(.03,.13),.13,.55),(20,[160,3400],(.08,.24),.085,.85),(30,[190,1900],(.18,.46),.06,1)]):
+    for i in range(cnt):
+      c=crowd[(i*5+n)%12];c=c if parts is None else c[int(parts[0]*SR):int(parts[1]*SR)]
+      put('far' if n else 'near',flt(c*(swell(len(c)) if parts is None else 1),band,'band'),at0+R.uniform(*lag),gain*g,wide*R.uniform(-1,1))
+choir(t0,1.4)
+# جواب الجموع: تعيد «لبيك اللهم لبيك» من بعيد وتتلاشى مع عودة الموسيقى
+choir(t0+10.45,.6,(0,2.2))
 # الافتتاح: التقاء اللوحتين ثم انطلاقهما إلى الزوايا
 put('fx',whoosh(1.7,.55,200,6000),.05,.5);put('fx',riser(1.6),1.4,.5);put('fx',whoosh(1.5,.93,200,6500),1.5,.9)
 put('drum',imp(),3,1.1);put('drum',braam(26),3,.75);put('drum',crash(),3,.6);put('fx',ping(880),3.02,.25)
@@ -112,9 +127,10 @@ put('fx',riser(1.4),at('end')-1.4,.35);put('fx',whoosh(1.1,.8),at('end',.3),.6);
 def ir(d,k):t=T(d);x=flt(np.stack([ns(t),ns(t)],1)*np.exp(-t*k)[:,None],5500);return x/np.sqrt((x**2).sum(0))
 def rev(x,g,h):return x+g*np.stack([fftconvolve(x[:,c],h[:,c])[:len(x)] for c in(0,1)],1)
 hall,mosque=ir(2,3.4),ir(4.2,1.5)
-fx=(rev(bus['drum'],.12,hall)*.42+rev(bus['fx'],.28,hall)*.38)[:N];vo=rev(bus['voice'],.5,mosque)[:N]*.62
+fx=(rev(bus['drum'],.12,hall)*.42+rev(bus['fx'],.28,hall)*.38)[:N];dome=np.pad(ir(5,1.15),((int(.045*SR),0),(0,0)));vo=(rev(bus['voice'],.34,mosque)[:N]+rev(bus['near'],.6,mosque)[:N]+rev(bus['far'],1.1,dome)[:N])*.8
 fx=flt(fx,34,'high');fx-=.4*flt(fx,130,o=1)
 x=mus+fx+vo;x/=np.sqrt((x**2).mean())/.2;x=np.tanh(x*1.05);f=int(.5*SR);x[-f:]*=np.linspace(1,0,f)[:,None]
 x*=.6/np.abs(x).max();wavfile.write(HERE+'/music.wav',SR,(x*32767).astype(np.int16))
 print('ok',N/SR,'voice/bed dB',round(20*np.log10(np.sqrt((vo[int((L)*SR):int((HJ+5)*SR)]**2).mean()/((mus+fx)[int(L*SR):int((HJ+5)*SR)]**2).mean())),1))
 y=x.mean(1);print([(n,round(20*np.log10(np.sqrt((y[int(ST[n]*BAR*SR):int((ST[n]+b)*BAR*SR)]**2).mean())),1)) for n,b,_ in TL])
+_e=lambda k:20*np.log10(np.sqrt((bus[k][int(t0*SR):int((t0+9)*SR)]**2).mean())+1e-9);print('talbiyah dB lead/near/far',[round(float(_e(k)),1) for k in('voice','near','far')])
