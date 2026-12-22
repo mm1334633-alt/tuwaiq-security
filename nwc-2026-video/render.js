@@ -1,4 +1,4 @@
-// node render.js            → الفيديو النهائي out/nwc-west-2026-v7.mp4 (مع الصوت إن وجد audio/music.wav)
+// node render.js            → الفيديو النهائي out/nwc-west-2026-v8.mp4 (مع الصوت إن وجد audio/music.wav)
 // node render.js frames 10 15 → إطارات مقطع محدد (ثوانٍ) لإعادة إخراج جزء فقط
 // node render.js stills 5,8 → لقطات ثابتة عند ثوانٍ محددة
 const {chromium}=require('playwright'),{spawn,execFileSync}=require('child_process'),fs=require('fs'),path=require('path'),http=require('http');
@@ -13,5 +13,5 @@ else{const parts=[];await Promise.all(Array.from({length:N},async(_,w)=>{const{p
  const ff=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-c:v','mjpeg','-framerate',FPS,'-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-preset','medium','-crf','23','-threads','1','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709',f],{stdio:['pipe','inherit','inherit']});const done=new Promise((r,j)=>ff.on('close',c=>c?j(Error('ffmpeg '+c)):r()));
  for(let i=a;i<b;i++){if(!ff.stdin.write(Buffer.from(await grab(p,i/FPS),'base64')))await new Promise(r=>ff.stdin.once('drain',r))}ff.stdin.end();await done}));
  fs.writeFileSync(path.join(OUT,'list.txt'),parts.map(f=>`file '${f}'`).join('\n'));const wav=path.join(D,'audio/music.wav'),au=fs.existsSync(wav);
- execFileSync('ffmpeg',['-v','error','-y','-f','concat','-safe','0','-i',path.join(OUT,'list.txt'),...(au?['-i',wav,'-af','lowpass=f=15000,volume=2.6dB,aresample=192000,alimiter=limit=0.66:level=false:attack=3:release=60,aresample=48000','-ar','48000','-c:a','aac','-b:a','256k','-shortest']:[]),'-c:v','copy','-movflags','+faststart',path.join(OUT,'nwc-west-2026-v7.mp4')]);parts.forEach(f=>fs.unlinkSync(f));fs.unlinkSync(path.join(OUT,'list.txt'))}
+ execFileSync('ffmpeg',['-v','error','-y','-f','concat','-safe','0','-i',path.join(OUT,'list.txt'),...(au?['-i',wav,'-af','lowpass=f=15000,volume=2.6dB,aresample=192000,alimiter=limit=0.66:level=false:attack=3:release=60,aresample=48000','-ar','48000','-c:a','aac','-b:a','256k','-shortest']:[]),'-c:v','copy','-movflags','+faststart',path.join(OUT,'nwc-west-2026-v8.mp4')]);parts.forEach(f=>fs.unlinkSync(f));fs.unlinkSync(path.join(OUT,'list.txt'))}
 await Promise.all(br.map(b=>b.close()));srv.close()})().catch(e=>{console.error(e);process.exit(1)});
