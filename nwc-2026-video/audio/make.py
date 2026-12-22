@@ -98,7 +98,7 @@ for n in('jed','mak','tai'):count(at(n,.15))
 for n,u in(('jed',2.1),('mak',1.4),('tai',1.4)):
   put('fx',whoosh(.6,.6,300,6000),at(n,u),.4)
   for i in range(4):put('fx',bell([81,84,86,89][i],.5),at(n,u+.4+i*.17),.16)
-for i in range(1,6):put('fx',whoosh(.6,.6),at('hajj',i*2.25-.3),.35 if i>3 else .1);put('drum',imp(),at('hajj',i*2.25+.03),.3 if i>3 else .1);count(at('hajj',i*2.25+.3),.8,.07 if i>3 else .02)
+for i in range(1,5):put('fx',whoosh(.6,.6),at('hajj',i*2.7-.3),.35 if i>2 else .1);put('drum',imp(),at('hajj',i*2.7+.03),.3 if i>2 else .1);count(at('hajj',i*2.7+.3),.8,.07 if i>2 else .02)
 def beep(f,d=.12):t=T(d);return np.sin(2*np.pi*f*t)*np.minimum(1,t*400)*np.minimum(1,(d-t)*200)
 put('fx',beep(2100),at('permits',.75),.22)
 for i in range(4):put('fx',beep(1650),at('permits',2.2+i*.32),.12)
