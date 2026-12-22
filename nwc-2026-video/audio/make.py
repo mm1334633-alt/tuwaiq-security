@@ -6,7 +6,7 @@ HERE=os.path.dirname(os.path.abspath(__file__));src=open(HERE+'/../src/timeline.
 BAR=float(re.search(r'BAR=([\d.]+)',src)[1]);TL=json.loads(re.search(r'TL=(\[.*\]);',src,re.S)[1]);ST={};bar=0
 for n,b,tr in TL:ST[n]=bar;bar+=b
 BARS=bar;SR=48000;B=BAR/4;N=int(BARS*BAR*SR);R=np.random.default_rng(11);at=lambda n,t=0:ST[n]*BAR+t
-bus={k:np.zeros((N+SR*5,2),np.float32) for k in('drum','fx','voice','near','far')}
+bus={k:np.zeros((N+SR*5,2),np.float32) for k in('drum','fx','voice')}
 def flt(x,f,k='low',o=2):return sosfilt(butter(o,f,k,fs=SR,output='sos'),x,axis=0)
 def put(b,x,t,g=1,p=0):
   i=int(t*SR)
@@ -60,37 +60,21 @@ def tick():t=T(.03);return np.sin(2*np.pi*2300*t)*np.exp(-t*180)
 def ping(f):t=T(1.1);return np.sin(2*np.pi*f*t)*np.exp(-t*5)*np.minimum(1,t*300)
 
 def load(f):return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',HERE+'/src/'+f,'-ac','2','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).reshape(-1,2).copy()
-SKIP=.72   # أول ضربة في الموسيقى تقع عند بداية الفيديو، والضربة الأخيرة عند 114ث بعد التمديد
+SKIP=.72   # أول ضربة في الموسيقى تقع عند بداية الفيديو، والضربة الأخيرة عند 118.5ث بعد التمديد
 mus=load('music.mp3')[int(SKIP*SR):]
 # تمديد الموسيقى: إعادة 8 مازورات (56–64) بوصلة ناعمة عند أول الضربة
 _b=int(BAR*SR);_x=int(.03*SR);_e,_s=64*_b,56*_b;_k=np.linspace(0,1,2*_x)[:,None];_j=mus[_e-_x:_e+_x]*np.cos(_k*np.pi/2)+mus[_s-_x:_s+_x]*np.sin(_k*np.pi/2)
-mus=np.concatenate([mus[:_e-_x],_j,mus[_s+_x:]]);mus=np.pad(mus,((0,max(0,N-len(mus))),(0,0)))[:N]
+mus=np.concatenate([mus[:_e-_x],_j,mus[_s+_x:]])
+# التلبية بلا موسيقى: تتوقف الموسيقى 3 مازورات أثناءها ثم تكمل من موضعها
+_l=int((ST['labb']+3)*_b);mus=np.concatenate([mus[:_l],np.zeros((3*_b,2),np.float32),mus[_l:]]);mus=np.pad(mus,((0,max(0,N-len(mus))),(0,0)))[:N]
 tt=np.arange(N)/SR
 def env(pts):return np.interp(tt,[p[0] for p in pts],[p[1] for p in pts])
 # الموسيقى تنخفض للتلبية قبل دخول الحج ثم تعود تدريجيًا
 L=at('labb');HJ=at('hajj')
-lvl=env([(0,1.5),(6,1.7),(12,1.15),(L-1.1,1),(L-.35,.03),(HJ-.4,.03),(HJ+.5,.26),(L+9.9,.3),(L+11.4,1),(BARS*BAR,1)]);mus*=lvl[:,None]
-# التلبية: صوت رئيسي ومن خلفه جموع الحجاج
-v=load('talbiyah.mp3').mean(1);v=flt(v/np.abs(v).max(),85,'high')
-def comp(x,th=.16,ra=3.2,rel=.12):
-  e=np.sqrt(np.maximum(flt(x**2,1/rel/2,o=1),1e-9));return x*np.minimum(1,(e/th)**(1/ra-1))
-# الملبّي: دفء في القرار، وضوح في الحروف، وتوازن بين الكلمات
-lead=v+.35*flt(v,[110,240],'band',1)-.3*flt(v,[280,480],'band',1)+.55*flt(v,[2400,5200],'band',1)+.35*flt(v,7000,'high',1)
-lead=comp(lead);lead/=np.abs(lead).max()
-def shift(p,s=1.):  # طبقة صوت مختلفة بالتوقيت نفسه
-  o=subprocess.run(['ffmpeg','-v','error','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-af',f'rubberband=pitch={p}:tempo={s}:formant=shifted','-f','f32le','-'],input=v.astype(np.float32).tobytes(),capture_output=True,check=True).stdout
-  return comp(np.frombuffer(o,np.float32).astype(float))
-crowd=[shift(p,1+.012*R.standard_normal()) for p in(.8,.84,.87,.9,.93,.96,.98,1.02,1.05,1.08,1.12,1.17)]
-t0=L-.75;put('voice',lead,t0,1.15)
-swell=lambda n:np.interp(np.arange(n)/SR,[0,1.2,2.8,6,9.5,11],[.35,.7,1,1.1,1,.9])
-def choir(at0,g,parts=None):
-  for n,(cnt,band,lag,gain,wide) in enumerate([(10,[140,5200],(.03,.13),.13,.55),(20,[160,3400],(.08,.24),.085,.85),(30,[190,1900],(.18,.46),.06,1)]):
-    for i in range(cnt):
-      c=crowd[(i*5+n)%12];c=c if parts is None else c[int(parts[0]*SR):int(parts[1]*SR)]
-      put('far' if n else 'near',flt(c*(swell(len(c)) if parts is None else 1),band,'band'),at0+R.uniform(*lag),gain*g,wide*R.uniform(-1,1))
-choir(t0,1.4)
-# جواب الجموع: تعيد «لبيك اللهم لبيك» من بعيد وتتلاشى مع عودة الموسيقى
-choir(t0+10.45,.6,(0,2.2))
+lvl=env([(0,1.5),(6,1.7),(12,1.15),(L-1.1,1),(L-.3,0),(HJ-.3,0),(HJ+1,.1),(HJ+7.2,.13),(HJ+8.6,1),(BARS*BAR,1)]);mus*=lvl[:,None]
+# التلبية: تسجيل حقيقي، قراءة واحدة كاملة دون تعديل في الطبقة أو السرعة (تنقية خفيفة فقط)
+v=flt(load('talbiyah.mp3'),75,'high');v*=.18/np.sqrt((v**2).mean())
+i0=int((L-.07+.2)*SR);bus['voice'][i0:i0+len(v)]+=v
 # الافتتاح: التقاء اللوحتين ثم انطلاقهما إلى الزوايا
 put('fx',whoosh(1.7,.55,200,6000),.05,.5);put('fx',riser(1.6),1.4,.5);put('fx',whoosh(1.5,.93,200,6500),1.5,.9)
 put('drum',imp(),3,1.1);put('drum',braam(26),3,.75);put('drum',crash(),3,.6);put('fx',ping(880),3.02,.25)
@@ -104,7 +88,7 @@ put('drum',imp(),at('kmap',6),1);put('drum',braam(26),at('kmap',6),.6);put('drum
 for i in range(3):put('fx',ping([1174,1318,1568][i]),at('kmap',7.2+i*.3),.25)
 for n,_,tr in TL[1:]:
   t=at(n);big=tr=='dive';put('fx',whoosh(1.0 if big else .8,.6),t-(.6 if big else .45),.3 if tr=='dip' else .6)
-  if tr!='dip':put('drum',imp(),t+.03,.55 if big else .32)
+  if tr!='dip' and n!='hajj':put('drum',imp(),t+.03,.55 if big else .32)
 for n in('zjed','zmak','ztai'):put('fx',whoosh(1.2,.8,250,5500),at(n,.35),.5);put('drum',imp(),at(n,1),.6);put('fx',ping(1318),at(n,1.35),.22)
 def count(t,d=.9,g=.13):
   for j in range(20):put('fx',tick(),t+(1-(1-j/20)**.5)*d,g,.3*np.sin(j))
@@ -114,7 +98,7 @@ for n in('jed','mak','tai'):count(at(n,.15))
 for n,u in(('jed',2.1),('mak',1.4),('tai',1.4)):
   put('fx',whoosh(.6,.6,300,6000),at(n,u),.4)
   for i in range(4):put('fx',bell([81,84,86,89][i],.5),at(n,u+.4+i*.17),.16)
-for i in range(1,6):put('fx',whoosh(.6,.6),at('hajj',i*2.25-.3),.35);put('drum',imp(),at('hajj',i*2.25+.03),.3);count(at('hajj',i*2.25+.3),.8,.07)
+for i in range(1,6):put('fx',whoosh(.6,.6),at('hajj',i*2.25-.3),.35 if i>3 else .1);put('drum',imp(),at('hajj',i*2.25+.03),.3 if i>3 else .1);count(at('hajj',i*2.25+.3),.8,.07 if i>3 else .02)
 def beep(f,d=.12):t=T(d);return np.sin(2*np.pi*f*t)*np.minimum(1,t*400)*np.minimum(1,(d-t)*200)
 put('fx',beep(2100),at('permits',.75),.22)
 for i in range(4):put('fx',beep(1650),at('permits',2.2+i*.32),.12)
@@ -143,10 +127,9 @@ put('fx',riser(1.4),at('end')-1.4,.35);put('fx',whoosh(1.1,.8),at('end',.3),.6);
 def ir(d,k):t=T(d);x=flt(np.stack([ns(t),ns(t)],1)*np.exp(-t*k)[:,None],5500);return x/np.sqrt((x**2).sum(0))
 def rev(x,g,h):return x+g*np.stack([fftconvolve(x[:,c],h[:,c])[:len(x)] for c in(0,1)],1)
 hall,mosque=ir(2,3.4),ir(4.2,1.5)
-fx=(rev(bus['drum'],.12,hall)*.42+rev(bus['fx'],.28,hall)*.38)[:N];dome=np.pad(ir(5,1.15),((int(.045*SR),0),(0,0)));vo=(rev(bus['voice'],.34,mosque)[:N]+rev(bus['near'],.6,mosque)[:N]+rev(bus['far'],1.1,dome)[:N])*.8
+fx=(rev(bus['drum'],.12,hall)*.42+rev(bus['fx'],.28,hall)*.38)[:N];vo=rev(bus['voice'],.12,mosque)[:N]
 fx=flt(fx,34,'high');fx-=.4*flt(fx,130,o=1)
 x=mus+fx+vo;x/=np.sqrt((x**2).mean())/.2;x=np.tanh(x*1.05);f=int(.5*SR);x[-f:]*=np.linspace(1,0,f)[:,None]
 x*=.6/np.abs(x).max();wavfile.write(HERE+'/music.wav',SR,(x*32767).astype(np.int16))
 print('ok',N/SR,'voice/bed dB',round(20*np.log10(np.sqrt((vo[int((L)*SR):int((HJ+5)*SR)]**2).mean()/((mus+fx)[int(L*SR):int((HJ+5)*SR)]**2).mean())),1))
 y=x.mean(1);print([(n,round(20*np.log10(np.sqrt((y[int(ST[n]*BAR*SR):int((ST[n]+b)*BAR*SR)]**2).mean())),1)) for n,b,_ in TL])
-_e=lambda k:20*np.log10(np.sqrt((bus[k][int(t0*SR):int((t0+9)*SR)]**2).mean())+1e-9);print('talbiyah dB lead/near/far',[round(float(_e(k)),1) for k in('voice','near','far')])
