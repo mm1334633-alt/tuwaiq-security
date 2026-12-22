@@ -3,9 +3,9 @@
 const DATA = {
   company:'شركة المياه الوطنية', dept:'إدارة الأمن الصناعي', sector:'بالقطاع الغربي', year:'2026',
   cities:{
-    jed:{ name:'جدة',         unit:'وحدة أعمال جدة',          sub:'عروس البحر الأحمر', ic:'anchor',       sites:300, patrols:38200, cams:6400, permits:185000, guards:640 },
-    mak:{ name:'مكة المكرمة', unit:'وحدة أعمال مكة المكرمة',   sub:'العاصمة المقدسة',   ic:'mosque',       sites:180, patrols:29500, cams:4100, permits:140000, guards:520 },
-    tai:{ name:'الطائف',      unit:'وحدة أعمال الطائف',        sub:'مدينة الورود',      ic:'flower-tulip', sites:120, patrols:14300, cams:1900, permits:55000,  guards:240 },
+    jed:{ name:'جدة',         unit:'وحدة أعمال جدة',          ic:'anchor',       sites:300, patrols:38200, cams:6400, permits:185000, guards:640 },
+    mak:{ name:'مكة المكرمة', unit:'وحدة أعمال مكة المكرمة',   ic:'mosque',       sites:180, patrols:29500, cams:4100, permits:140000, guards:520 },
+    tai:{ name:'الطائف',      unit:'وحدة أعمال الطائف',        ic:'flower-tulip', sites:120, patrols:14300, cams:1900, permits:55000,  guards:240 },
   },
   kpi:{ compliance:98.6, response:[9.6,8.9,8.1,7.4,6.8,6.3,5.9,5.4,5.1,4.7,4.4,4.2], coverage:99.2, closed:96.4, drills:[14,18,20,22,24,27,29,31,33,38,56], uptime:99.7 },
   hajj:{ guards:850, tanks:48, cams:4100, patrols:29500, permits:140000 },   // tanks: مواقع الخزانات المحروسة في الحج
