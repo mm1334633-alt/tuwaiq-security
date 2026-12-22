@@ -100,7 +100,6 @@ put('drum',imp(),at('kmap',4.5),1);put('drum',braam(26),at('kmap',4.5),.6);put('
 for i in range(3):put('fx',ping([1174,1318,1568][i]),at('kmap',5.7+i*.3),.25)
 # فاصل الخريطة قبل التصاريح: دوران التوهج ثم انطباقه على القطاع
 put('fx',whoosh(1.1,.8,300,7500),at('kz',-.1),.6);put('fx',riser(.9),at('kz',.05),.35);put('drum',imp(),at('kz',.95),.8);put('fx',ping(880),at('kz',.95),.25)
-for i in range(3):put('fx',bell([79,83,86][i],.5),at('kz',.98+i*.1),.2)
 for n,_,tr in TL[1:]:
   t=at(n);big=tr=='dive' and n!='hajj';put('fx',whoosh(1.0 if big else .8,.6),t-(.6 if big else .45),.3 if tr=='dip' or n=='hajj' else .6)
   if tr!='dip' and n!='hajj':put('drum',imp(),t+.03,.55 if big else .32)
