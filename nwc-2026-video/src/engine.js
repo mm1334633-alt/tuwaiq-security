@@ -38,13 +38,13 @@ function burst(g,x,y,t,at,n,col,o={}){const q=t-at;if(q<0||q>(o.life||1.3))retur
 const IM={};let GR;
 function photo(g,n,x,y,w,h,z=1,px=.5,py=.5){const i=IM[n],s=Math.max(w/i.width,h/i.height)*z,sw=w/s,sh=h/s;g.imageSmoothingQuality='high';g.drawImage(i,(i.width-sw)*px,(i.height-sh)*py,sw,sh,x,y,w,h)}
 function grade(img,tint,a){const g=mk(img.width,img.height);g.filter='contrast(1.12) saturate(.85)';g.drawImage(img,0,0);g.filter='none';g.globalCompositeOperation='color';g.globalAlpha=a;g.fillStyle=tint;g.fillRect(0,0,9999,9999);g.globalCompositeOperation='soft-light';g.globalAlpha=.5;g.fillRect(0,0,9999,9999);return g.canvas}
-const TINT={g_tank:['#0a5f9a',.05],g_room:['#0a5f9a',.05],g_patrol:['#0a5f9a',.05],g_permit:['#0a5f9a',.03],g_cam:['#0a5f9a',.05],g_guard:['#0a5f9a',.12],g_mina:['#0a5f9a',.03],g_taif:['#0e8f83',.08],jed_night:['#1267a8',.1],jed_sunset:['#e0903a',.2],jed_old:['#c98a4e',.15],haram:['#1f7f9a',.2],haram_road:['#1f7f9a',.3],khaif:['#c9a25e',.25],kaabanight:['#1f7f9a',.25],mountains:['#b0607e',.3],drill14:['#0a5f8a',.35],hat04:['#0a5f8a',.12],valve05:['#0a6f9a',.2]};
+const TINT={g_tank:['#0a5f9a',.05],g_room:['#0a5f9a',.05],g_patrol:['#0a5f9a',.05],g_permit:['#0a5f9a',.03],g_cam:['#0a5f9a',.05],g_walk:['#0a5f9a',.03],g_mina:['#0a5f9a',.03],g_taif:['#0e8f83',.08],jed_night:['#1267a8',.1],jed_sunset:['#e0903a',.2],jed_old:['#c98a4e',.15],haram:['#1f7f9a',.2],haram_road:['#1f7f9a',.3],khaif:['#c9a25e',.25],kaabanight:['#1f7f9a',.25],mountains:['#b0607e',.3],drill14:['#0a5f8a',.35],hat04:['#0a5f8a',.12],valve05:['#0a6f9a',.2]};
 async function loadAll(){
- const names='jed_night jed_sunset haram kaabanight warehouse treat07 g_tank g_room g_patrol g_permit g_cam g_guard g_mina g_taif'.split(' ');
+ const names='jed_night jed_sunset haram kaabanight warehouse treat07 g_tank g_room g_patrol g_permit g_cam g_walk g_mina g_taif'.split(' ');
  await Promise.all(names.map(async n=>{const i=new Image();i.src=`img/${n}.jpg`;await i.decode();IM[n]=grade(i,...(TINT[n]||['#0a6f9a',.45]))}));
  await Promise.all([400,700,900].map(w=>document.fonts.load(`${w} 60px NWC`,'أبجد ٠١٢٪٬ 0A')));
  const tint=(i,c)=>{const g=mk(i.width,i.height);g.drawImage(i,0,0);g.globalCompositeOperation='source-in';g.fillStyle=c;g.fillRect(0,0,9999,9999);return g.canvas};
- await Promise.all(['mark','wordmark','guard_fg'].map(async n=>{const i=new Image();i.src=`img/${n}.png`;await i.decode();IM[n]=i;IM[n+'_d']=tint(i,'#0C2F63')}));
+ await Promise.all(['mark','wordmark','squad_fg'].map(async n=>{const i=new Image();i.src=`img/${n}.png`;await i.decode();IM[n]=i;IM[n+'_d']=tint(i,'#0C2F63')}));
  GR=[0,1,2,3].map(k=>{const g=mk(540,960),d=g.createImageData(540,960);for(let i=0;i<d.data.length;i+=4){const v=rnd(i*.37+k*999)*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=16}g.putImageData(d,0,0);return g.canvas});
 }
 // خلفيات

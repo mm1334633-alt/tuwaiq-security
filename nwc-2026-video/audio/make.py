@@ -60,8 +60,11 @@ def tick():t=T(.03);return np.sin(2*np.pi*2300*t)*np.exp(-t*180)
 def ping(f):t=T(1.1);return np.sin(2*np.pi*f*t)*np.exp(-t*5)*np.minimum(1,t*300)
 
 def load(f):return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',HERE+'/src/'+f,'-ac','2','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).reshape(-1,2).copy()
-SKIP=.72   # أول ضربة في الموسيقى تقع عند بداية الفيديو، والضربة الأخيرة عند 102ث
-mus=load('music.mp3')[int(SKIP*SR):];mus=np.pad(mus,((0,max(0,N-len(mus))),(0,0)))[:N]
+SKIP=.72   # أول ضربة في الموسيقى تقع عند بداية الفيديو، والضربة الأخيرة عند 114ث بعد التمديد
+mus=load('music.mp3')[int(SKIP*SR):]
+# تمديد الموسيقى: إعادة 8 مازورات (56–64) بوصلة ناعمة عند أول الضربة
+_b=int(BAR*SR);_x=int(.03*SR);_e,_s=64*_b,56*_b;_k=np.linspace(0,1,2*_x)[:,None];_j=mus[_e-_x:_e+_x]*np.cos(_k*np.pi/2)+mus[_s-_x:_s+_x]*np.sin(_k*np.pi/2)
+mus=np.concatenate([mus[:_e-_x],_j,mus[_s+_x:]]);mus=np.pad(mus,((0,max(0,N-len(mus))),(0,0)))[:N]
 tt=np.arange(N)/SR
 def env(pts):return np.interp(tt,[p[0] for p in pts],[p[1] for p in pts])
 # الموسيقى تنخفض للتلبية قبل دخول الحج ثم تعود تدريجيًا
@@ -119,7 +122,15 @@ for i in range(4):put('fx',beep(1650),at('permits',2.75+i*.55),.16);put('fx',bee
 put('drum',imp(),at('permits',5.7),.5);count(at('permits',5.7),1)
 count(at('donut',.4),1.6)
 for i in range(3):put('drum',taiko(80,.4),at('donut',1.6+i*.3),.4)
-for i in range(1,5):put('fx',whoosh(.4,.7,500,8000),at('types',i*.9-.25),.4);put('drum',imp(),at('types',i*.9+.03),.3)
+for i in range(1,6):put('fx',whoosh(.4,.7,500,8000),at('types',i*.85-.25),.4);put('drum',imp(),at('types',i*.85+.03),.3 if i<5 else .7)
+for i in range(5):put('fx',bell([74,77,81,84,86][i],.5),at('types',4.43+i*.09),.16)
+for i in range(4):put('fx',beep(1650),at('gate',.35+i*.875),.13);put('fx',beep(2200),at('gate',.48+i*.875),.17)
+put('fx',whoosh(.9,.7,200,4000),at('gate',.7),.4);count(at('gate',.7));put('drum',imp(),at('gate',1.6),.4)
+for i in range(16):put('fx',tick(),at('resp',.6+i*.1),.35,.3*(-1)**i)
+put('drum',imp(),at('resp',2.2),.6);put('fx',bell(86,1),at('resp',2.2),.25)
+for i in range(4):put('fx',beep(880 if i%2 else 660,.34)*.6,at('ready',.1+i*.36),.16)
+for i in range(12):put('fx',bell(74+[0,2,3,5,7,8,10,12,14,15,17,19][i],.4),at('ready',.45+i*.08),.1)
+count(at('ready',1.0),1);put('drum',imp(),at('ready',2.0),.45)
 for i in range(12):put('fx',bell(74+[0,2,3,5,7,8,10,12,14,15,17,19][i],.4),at('index',.35+i*.1),.12)
 count(at('index',1.95))
 for i in range(6):put('fx',bell([74,77,79,81,84,86][i]+12,.5),at('harvest',.4+i*.375),.15);put('drum',taiko(76,.4),at('harvest',.4+i*.375),.3)
