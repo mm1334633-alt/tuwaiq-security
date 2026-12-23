@@ -62,12 +62,12 @@ def ping(f):t=T(1.1);return np.sin(2*np.pi*f*t)*np.exp(-t*5)*np.minimum(1,t*300)
 def load(f):return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',HERE+'/src/'+f,'-ac','2','-ar',str(SR),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).reshape(-1,2).copy()
 SKIP=.72   # أول ضربة في الموسيقى تقع عند بداية الفيديو، والضربة الأخيرة عند 114ث بعد التمديد
 mus=load('music.mp3')[int(SKIP*SR):]
-# تمديد الموسيقى: إعادة 8 مازورات (56–64) بوصلة ناعمة عند أول الضربة
-_b=int(BAR*SR);_x=int(.03*SR);_e,_s=64*_b,56*_b;_k=np.linspace(0,1,2*_x)[:,None];_j=mus[_e-_x:_e+_x]*np.cos(_k*np.pi/2)+mus[_s-_x:_s+_x]*np.sin(_k*np.pi/2)
+# تمديد الموسيقى: إعادة 9 مازورات (56–65) بوصلة ناعمة تقع عند بداية مشهد المؤشر
+_b=int(BAR*SR);_x=int(.03*SR);_e,_s=65*_b,56*_b;_k=np.linspace(0,1,2*_x)[:,None];_j=mus[_e-_x:_e+_x]*np.cos(_k*np.pi/2)+mus[_s-_x:_s+_x]*np.sin(_k*np.pi/2)
 mus=np.concatenate([mus[:_e-_x],_j,mus[_s+_x:]])
 # «لبيك اللهم لبيك» بلا موسيقى: مازورة صمت داخل العبارة ثم تكمل الموسيقى من موضعها
-_c0,_c1=6*_b,7*_b;_j=mus[_c0-_x:_c0+_x]*np.cos(_k*np.pi/2)+mus[_c1-_x:_c1+_x]*np.sin(_k*np.pi/2);mus=np.concatenate([mus[:_c0-_x],_j,mus[_c1+_x:]])  # حذف مازورة من التمهيد قبل الانطلاقة
-_l=int((ST['labb']+2)*_b);mus=np.concatenate([mus[:_l],np.zeros((_b,2),np.float32),mus[_l:]]);mus=np.pad(mus,((0,max(0,N-len(mus))),(0,0)))[:N]
+_c0,_c1=4*_b,7*_b;_j=mus[_c0-_x:_c0+_x]*np.cos(_k*np.pi/2)+mus[_c1-_x:_c1+_x]*np.sin(_k*np.pi/2);mus=np.concatenate([mus[:_c0-_x],_j,mus[_c1+_x:]])  # حذف 3 مازورات من التمهيد قبل الانطلاقة
+_l=int((ST['labb']+2)*_b);mus=np.concatenate([mus[:_l],np.zeros((_b,2),np.float32),mus[_l-_b:]]);mus=np.pad(mus,((0,max(0,N-len(mus))),(0,0)))[:N]
 tt=np.arange(N)/SR
 def env(pts):return np.interp(tt,[p[0] for p in pts],[p[1] for p in pts])
 L=at('labb');HJ=at('hajj');DR=HJ;VO=L+.35;ZT=at('ztai')
@@ -77,7 +77,7 @@ low=np.frombuffer(_o,np.float32).reshape(-1,2).copy();low=np.pad(low,((0,max(0,l
 _h=lambda x:np.abs(x.mean(1))[:len(x)//480*480].reshape(-1,480).mean(1);_p,_q=_h(seg),_h(low);_c=[(float(np.dot(_p[20:-20],np.roll(_q,s)[20:-20])),s) for s in range(-15,16)];print('pitch lag (x10ms)',max(_c)[1]);low=np.roll(low,max(_c)[1]*480,axis=0)
 w=env([(HJ-1,0),(HJ-.98,1),(ZT-.03,1),(ZT+.03,0)])[a0:a1,None];mus=mus.copy();mus[a0:a1]=seg*(1-w)+low*w
 MV=.74
-lvl=env([(0,1.5),(6,1.7),(10.5,1.15),(L-.32,1.15),(L+.15,0),(DR-.03,0),(DR,MV),(VO+15.6,MV),(VO+17,1),(ZT,1),(BARS*BAR,1)]);mus*=lvl[:,None]
+lvl=env([(0,1.5),(4,1.7),(7.5,1.15),(L-.32,1.15),(L+.15,0),(DR-.03,0),(DR,MV),(VO+15.6,MV),(VO+17,1),(ZT,1),(BARS*BAR,1)]);mus*=lvl[:,None]
 # التلبية: تسجيل حقيقي، قراءة واحدة كاملة دون تعديل في الطبقة أو السرعة (تنقية خفيفة، وتنخفض قليلًا مع دخول الموسيقى)
 v=flt(load('talbiyah.mp3'),75,'high');v*=.2/np.sqrt((v**2).mean())
 i0=int((VO-.07+.2)*SR);v*=np.interp(np.arange(len(v))/SR+i0/SR-VO,[0,3.9,4.2],[1,1,.78])[:,None];bus['voice'][i0:i0+len(v)]+=v
@@ -86,16 +86,17 @@ put('drum',imp(),L+.02,.5);put('fx',whoosh(.9,.6,200,4000),L-.45,.4)
 for i in range(4):put('fx',bell([72,79,84,91][i],1.6),L+.05+i*.09,.16)
 put('fx',riser(.3),DR-.3,.3);put('drum',imp(),DR,1.1);put('drum',crash(),DR,.6);put('drum',braam(24),DR,.45)
 # الافتتاح: التقاء اللوحتين ثم انطلاقهما إلى الزوايا
-put('fx',whoosh(1.5,.55,200,6000),.6,.5);put('fx',riser(1.6),1.4,.5);put('fx',whoosh(1.5,.93,200,6500),1.5,.9)
-put('drum',imp(),3,1.1);put('drum',braam(26),3,.75);put('drum',crash(),3,.6);put('fx',ping(880),3.02,.25)
-for i in range(8):put('drum',taiko(60+i*4,.4),4.5+i*.1875,.2+.06*i)
-put('fx',whoosh(1,.6,300,8000),4.05,.8);put('fx',whoosh(.9,.7,500,9000),4.25,.7);put('drum',imp(),5,.85);put('drum',taiko(66,.6),5.7,.6);put('fx',riser(.8),5.05,.4);put('fx',whoosh(1.1,.7,200,7000),5.35,.9)
-for i in range(5):put('fx',bell([74,81,86,90,93][i],1.4),4.95+i*.05,.24)
+put('fx',whoosh(1.0,.55,200,6000),.3,.5);put('fx',riser(1.35),.9,.45);put('fx',whoosh(1.5,.75,300,7500),.85,.6)
+for i in range(6):put('fx',bell([74,77,81,84,86,89][i],.7),.95+i*.12,.12)
+put('fx',whoosh(.8,.5,900,9000),1.65,.45)
+put('drum',imp(),2.25,1);put('drum',braam(26),2.25,.7);put('drum',crash(),2.25,.5);put('fx',ping(880),2.27,.25)
+for i in range(8):put('drum',taiko(60+i*4,.4),3+i*.1875,.2+.06*i)
+put('fx',whoosh(.9,.6,300,8000),2.85,.75);put('fx',whoosh(.8,.7,500,9000),3.1,.6);put('drum',imp(),3.75,.85);put('fx',riser(.7),3.7,.4);put('fx',whoosh(1.0,.7,200,7000),3.9,.85)
+for i in range(5):put('fx',bell([74,81,86,90,93][i],1.4),3.7+i*.05,.24)
 # نبض القطاع الغربي
-q=3.3
-while q<4.2:put('fx',heart(),at('kmap',q),1.1);put('fx',heart(),at('kmap',q+.2),.7);q+=.75
-put('fx',whoosh(1.5,.8,200,5000),at('kmap',1.9),.7);put('fx',riser(1.3),at('kmap',3.2),.7)
-put('drum',imp(),at('kmap',4.5),1);put('drum',braam(26),at('kmap',4.5),.6);put('drum',crash(),at('kmap',4.5),.6)
+put('fx',heart(),at('kmap',2.2),1.1);put('fx',heart(),at('kmap',2.35),.7)
+put('fx',whoosh(1.1,.8,200,5000),at('kmap',1.2),.7);put('fx',riser(.9),at('kmap',2.1),.7)
+put('drum',imp(),at('kmap',3),1);put('drum',braam(26),at('kmap',3),.6);put('drum',crash(),at('kmap',3),.6)
 for i in range(3):put('fx',ping([1174,1318,1568][i]),at('zjed',.25+i*.28),.25)
 # فاصل الخريطة قبل التصاريح: دوران التوهج ثم انطباقه على القطاع
 put('fx',whoosh(1.1,.8,300,7500),at('kz',-.1),.6);put('fx',riser(.9),at('kz',.05),.35);put('drum',imp(),at('kz',.95),.8);put('fx',ping(880),at('kz',.95),.25)
@@ -137,7 +138,7 @@ for i in range(5):put('fx',bell([74,77,81,84,86][i],.5),at('types',8.43+i*.09),.
 for i in range(12):put('fx',bell(74+[0,2,3,5,7,8,10,12,14,15,17,19][i],.4),at('index',.35+i*.1),.12)
 count(at('index',1.95))
 for i in range(6):put('fx',bell([74,77,79,81,84,86][i]+12,.5),at('harvest',.4+i*.375),.15);put('drum',taiko(76,.4),at('harvest',.4+i*.375),.3)
-put('fx',whoosh(1.3,.8,150,5000),at('pride',.8),.7);put('drum',imp(),at('pride',2),.7)
+put('fx',whoosh(2.7,.9,150,4500),at('pride',.2),.7);put('drum',imp(),at('pride',2.8),.6)
 put('fx',riser(1.4),at('end')-1.4,.35);put('fx',whoosh(1.1,.8),at('end',.3),.6);put('drum',imp(),at('end',1.25),.7);put('drum',imp(),at('end',3),.8);put('drum',crash(),at('end',3),.5)
 def ir(d,k):t=T(d);x=flt(np.stack([ns(t),ns(t)],1)*np.exp(-t*k)[:,None],5500);return x/np.sqrt((x**2).sum(0))
 def rev(x,g,h):return x+g*np.stack([fftconvolve(x[:,c],h[:,c])[:len(x)] for c in(0,1)],1)
