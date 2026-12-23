@@ -105,15 +105,29 @@ for n,_,tr in TL[1:]:
   if tr!='dip' and n!='hajj':put('drum',imp(),t+.03,.55 if big else .32)
 for n in('zjed','zmak','ztai'):
   o=1.5 if n=='zjed' else 0;put('fx',whoosh(1.2,.8,250,5500),at(n,.35+o),.5);put('drum',imp(),at(n,1+o),.6);put('fx',ping(1318),at(n,1.35+o),.22)
-def count(t,d=.9,g=.13):
-  for j in range(20):put('fx',tick(),t+(1-(1-j/20)**.5)*d,g,.3*np.sin(j))
-  put('fx',bell(86,.9),t+d,.14,.3)
-for i in range(6):count(at('kpi',.5+i*.2),1,.06)
-for n in('jed','mak','tai'):count(at(n,.15))
-for n,u in(('jed',2.1),('mak',1.4),('tai',1.4)):
-  put('fx',whoosh(.6,.6,300,6000),at(n,u),.4)
-  for i in range(4):put('fx',bell([81,84,86,89][i],.5),at(n,u+.4+i*.17),.16)
-for a in(3.375,6.75,10.125):put('fx',whoosh(.6,.6),at('hajj',a-.3),.35);put('drum',imp(),at('hajj',a+.03),.3);count(at('hajj',a+.3),.8,.05)
+# صوت تصاعد لكل رقم يظهر: نبضات ونغمة صاعدتان مع دوران الخانات ثم رنة عند ثبات الرقم
+# (المشهد، مدة الدوران، بدايات الأرقام داخل المشهد) — مطابقة لاستدعاءات odo في scenes.js و wide.js
+NUM=[('kpi',1,[.5,.7,.9,1.1,1.3,1.5]),('jed',.9,[.15]),('jed',.75,[2.55,2.71,2.87,3.03]),('mak',.9,[.15]),('mak',.75,[1.85,2.01,2.17,2.33]),
+ ('hajj',.85,[.25]),('hajj',.85,[3.63]),('hajj',.85,[7.0]),('hajj',.85,[10.38]),('tai',.9,[.15]),('tai',.75,[1.85,2.01,2.17,2.33]),
+ ('permits',1,[10.9]),('donut',1.6,[.4]),('donut',.8,[1.6,1.9,2.2]),*[('types',.5,[1.68+i*1.35]) for i in range(5)],('types',.45,[8.27]),
+ ('index',.9,[1.95]),('harvest',.75,[.4+i*.375 for i in range(6)])]
+duck=np.ones(N,np.float32)
+def blip(f):t=T(.05);return(np.sin(2*np.pi*f*t)+.4*np.sin(4*np.pi*f*t)+.18*np.sin(6*np.pi*f*t))*np.exp(-t*75)*np.minimum(1,t*1500)
+def countup(t,d,lands,g=1):
+  n=max(10,int(d*24));z=T(d);u=z/d;f=330*2**(u*2)
+  for j in range(n):v=j/n;put('fx',blip(700*2**(v*1.75)),t+d*v,g*(.3+.3*v),.35*np.sin(j*1.3))
+  put('fx',(np.sin(2*np.pi*np.cumsum(f)/SR)+.35*np.sin(4*np.pi*np.cumsum(f)/SR))*(.25+.75*u)*np.minimum(1,(d-z)*40),t,.17*g)
+  for k,l in enumerate(lands):
+    q=[74,77,81,84,86,89][-len(lands):][k];put('fx',bell(q+12,.7),l,.34*g);put('fx',bell(q,.7),l,.22*g)
+  a,b=int((t-.06)*SR),min(N,int((lands[-1]+.35)*SR));e=np.ones(b-a);r=int(.06*SR);h=int(.35*SR);e[:r]=np.linspace(0,1,r);e[-h:]=np.linspace(1,0,h);duck[a:b]=np.minimum(duck[a:b],1-.42*e)
+# المستوى يتبع قوة الموسيقى حول الرقم ليُسمع بوضوح نفسه في كل المشاهد
+_sos=butter(2,[600,3200],'band',fs=SR,output='sos');_mb=sosfilt(_sos,mus.mean(1))
+_lv=lambda a,b:float(_mb[int(a*SR):int(b*SR)].std())
+_rf=_lv(at('kpi',.5),at('kpi',2.5))
+for n,d,s in NUM:
+  t0=at(n,s[0]);z=at(n,s[-1])+d;k=float(np.clip(_lv(t0-.2,z)/_rf,1.3,1.85));countup(t0,z-t0,[at(n,q)+d for q in s],k)
+for n,u in(('jed',2.1),('mak',1.4),('tai',1.4)):put('fx',whoosh(.6,.6,300,6000),at(n,u),.4)
+for a in(3.375,6.75,10.125):put('fx',whoosh(.6,.6),at('hajj',a-.3),.35);put('drum',imp(),at('hajj',a+.03),.3)
 def beep(f,d=.12):t=T(d);return np.sin(2*np.pi*f*t)*np.minimum(1,t*400)*np.minimum(1,(d-t)*200)
 put('fx',beep(2100),at('permits',.75),.22)
 for i in range(4):put('fx',beep(1650),at('permits',2.2+i*.32),.12)
@@ -126,8 +140,7 @@ for a,ok in((3.3,1),(7.1,0)):
   else:
     for i in range(3):put('fx',np.sign(beep(185,.26))*.5+np.sign(beep(139,.26))*.4,at('permits',a+1.45+i*.36),.3)
   put('drum',imp(),at('permits',a+1.45),.6 if ok else .9)
-put('fx',whoosh(.7,.6),at('permits',10.2),.4);put('drum',imp(),at('permits',10.9),.5);count(at('permits',10.9),1)
-count(at('donut',.4),1.6)
+put('fx',whoosh(.7,.6),at('permits',10.2),.4);put('drum',imp(),at('permits',10.9),.5)
 for i in range(3):put('drum',taiko(80,.4),at('donut',1.6+i*.3),.4)
 for i in range(3):put('fx',heart(),at('types',.05+i*.5),.9)
 put('fx',riser(1.2),at('types',.35),.45)
@@ -136,7 +149,6 @@ for i in range(5):
 put('drum',imp(),at('types',8.25),.8)
 for i in range(5):put('fx',bell([74,77,81,84,86][i],.5),at('types',8.43+i*.09),.16)
 for i in range(12):put('fx',bell(74+[0,2,3,5,7,8,10,12,14,15,17,19][i],.4),at('index',.35+i*.1),.12)
-count(at('index',1.95))
 for i in range(6):put('fx',bell([74,77,79,81,84,86][i]+12,.5),at('harvest',.4+i*.375),.15);put('drum',taiko(76,.4),at('harvest',.4+i*.375),.3)
 put('fx',whoosh(2.7,.9,150,4500),at('pride',.2),.7);put('drum',imp(),at('pride',2.8),.6)
 put('fx',riser(1.4),at('end')-1.4,.35);put('fx',whoosh(1.1,.8),at('end',.3),.6);put('drum',imp(),at('end',1.25),.7);put('drum',imp(),at('end',3),.8);put('drum',crash(),at('end',3),.5)
@@ -145,7 +157,7 @@ def rev(x,g,h):return x+g*np.stack([fftconvolve(x[:,c],h[:,c])[:len(x)] for c in
 hall,mosque=ir(2,3.4),ir(4.2,1.5)
 fx=(rev(bus['drum'],.12,hall)*.42+rev(bus['fx'],.28,hall)*.38)[:N];vo=rev(bus['voice'],.12,mosque)[:N]
 fx=flt(fx,34,'high');fx-=.4*flt(fx,130,o=1)
-x=mus+fx+vo;x/=np.sqrt((x**2).mean())/.2;x=np.tanh(x*1.05);f=int(.5*SR);x[-f:]*=np.linspace(1,0,f)[:,None]
+mus=mus*duck[:len(mus),None];x=mus+fx+vo;x/=np.sqrt((x**2).mean())/.2;x=np.tanh(x*1.05);f=int(.5*SR);x[-f:]*=np.linspace(1,0,f)[:,None]
 x*=.6/np.abs(x).max();wavfile.write(HERE+'/music.wav',SR,(x*32767).astype(np.int16))
 print('ok',N/SR,'voice/bed dB',round(20*np.log10(np.sqrt((vo[int((L)*SR):int((HJ+5)*SR)]**2).mean()/((mus+fx)[int(L*SR):int((HJ+5)*SR)]**2).mean())),1))
 y=x.mean(1);print([(n,round(20*np.log10(np.sqrt((y[int(ST[n]*BAR*SR):int((ST[n]+b)*BAR*SR)]**2).mean())),1)) for n,b,_ in TL])
