@@ -19,11 +19,9 @@ TR.zoom=(g,a,b,k)=>{const q=E.io(k),m=Math.sin(Math.PI*k);g.fillStyle=C.night;g.
 TR.dive=(g,a,b,k)=>{const q=E.in(k),r=E.io(cl(k*1.25-.2));g.fillStyle='#021424';g.fillRect(0,0,W,H);for(let i=0;i<8;i++)cam2(g,0,a,1/(i+1),1+q*5+i*.12*k);if(r>0)for(let i=0;i<8;i++)cam2(g,0,b,r/(i+1),1.7-.7*E.out(r)+i*.05*(1-r));glow(g,W/2,H/2,1300,'#BFEFFF',.8*Math.sin(Math.PI*k)**3)};
 
 // ————— الترويسة —————
-plates=(g,T)=>{const e=T-(DUR-6);if(T<1.35)return;const back=e>0?P(e,.35,.9,'io'):0,fly=P(T,4.05,.65,'io'),q=e>0?1-back:fly,al=cl((T-1.4)/.3)*(e>0?1-P(e,5.5,.45,'lin'):1),lw=400,HX=W-54-lw/2,DX=54+160,hy=86;
+plates=(g,T)=>{const e=T-(DUR-6);T=WARP.intro(T);if(T<1.35)return;const back=e>0?P(e,.35,.9,'io'):0,fly=P(T,4.05,.65,'io'),q=e>0?1-back:fly,al=cl((T-1.4)/.3)*(e>0?1-P(e,5.5,.45,'lin'):1),lw=400,HX=W-54-lw/2,DX=54+160,hy=86;
  if(T>4.3&&(e<0||q>0))for(const x of[0,W]){/* تعتيم خلف الشعار واسم الإدارة فقط */g.save();g.translate(x,0);g.scale(1,.42);const s=g.createRadialGradient(0,0,0,0,0,620);s.addColorStop(0,`rgba(1,12,26,${.7*q})`);s.addColorStop(.6,`rgba(1,12,26,${.45*q})`);s.addColorStop(1,'rgba(1,12,26,0)');g.fillStyle=s;g.fillRect(-620,0,1240,620);g.restore()}
- if(T<4.05){const u=P(T,1.4,1.6,'in'),o=P(T,3.02,.55,'out5'),a=(1-u)*2,LX=W/2+Math.sin(a)*1200,LY=lerp(540-(1-u)*300,430,o),D0=W/2-Math.sin(a)*1200,DY=lerp(540+(1-u)*300,690,o);
-  if(T<3)for(let n=6;n>0;n--){glow(g,LX+n*40*(1-u)+n*6,LY-n*14*(1-u),150,'#7FD9FF',.13);glow(g,D0-n*40*(1-u)-n*6,DY+n*14*(1-u),150,'#2FD3BC',.11)}
-  const k=1+.06*pulseAt(T,3.02,5);dept(g,D0,DY,lerp(1.4,2.4,T<3?u*.6:o*.4+.6)*k,al*(T<3?1-P(T,2.85,.15)*.4:1),0);logo(g,LX,LY,lerp(700,860,o)*k,o,(1-u)*-9,al,0);return}
+ if(T<4.05){brandIn(g,T,W/2,430,860,690,2.4);return}
  const arc=Math.sin(Math.PI*q)*60,cy=e>0?[290,500]:[430,690],s0=e>0?2:2.4,l0=e>0?760:860;logo(g,lerp(W/2,HX,q),lerp(cy[0],hy,q)+arc*.3,lerp(l0,lw,q),1,e>0?-TAU*(1-back)*(e>.3?1:0)*(back>0&&back<1?1:0):TAU*fly,al,0);dept(g,lerp(W/2,DX,q),lerp(cy[1],hy,q)-arc*.3,lerp(s0,1.06,q),al,0)};
 S.intro=(g,t)=>{photo(g,'g_tank',0,0,W,H,1.16-.025*t,.5,.62);g.fillStyle=lin(g,0,0,0,H,[0,'rgba(2,16,30,.45)'],[.5,'rgba(2,16,30,.15)'],[1,'rgba(2,16,30,.8)']);g.fillRect(0,0,W,H);g.fillStyle=`rgba(1,10,22,${.22+.42*P(t,2.8,.4)})`;g.fillRect(0,0,W,H);const Y=540;
  const sx=lerp(-700,2700,P(t,.7,1.3,'io'));coverOut(g,t,sx);g.save();g.globalCompositeOperation='lighter';g.fillStyle=lin(g,sx-420,0,sx+420,300,[0,'rgba(60,170,230,0)'],[.5,'rgba(150,225,255,.32)'],[1,'rgba(60,170,230,0)']);g.fillRect(0,0,W,H);g.restore();flare(g,sx,400,.8*(1-P(t,1.7,.4)));
@@ -51,9 +49,7 @@ S.zjed=zt('jed');S.zmak=zt('mak');S.ztai=zt('tai');
 // ————— وحدات الأعمال: العدد يسارًا واللوحة تدخل من اليمين —————
 const cityW=(id,up)=>(g,t)=>{const p=CP[id],c=CT[id];strip(g,id,t+.3,{d:.3,v:250});const k=P(t,up,.6,'io');
  siteDial(g,lerp(W/2,452,k),lerp(600,612,k),lerp(372,345,k),id,t);
- if(k<=0)return;const PWW=990,X=lerp(W+40,W-PWW-44,k),Y=182,HH=860;g.save();g.shadowColor='rgba(0,10,24,.6)';g.shadowBlur=60;g.fillStyle=lin(g,X,Y,X+PWW,Y+HH,[0,rgba(p.b,.84)],[1,rgba(p.a,.88)]);rr(g,X,Y,PWW,HH,52);g.fill();g.restore();g.save();rr(g,X,Y,PWW,HH,52);g.clip();const sx=lerp(X-600,X+1700,P(t,up+.3,1.4,'io'));g.fillStyle=lin(g,sx-260,Y,sx+260,Y+300,[0,'rgba(255,255,255,0)'],[.5,'rgba(255,255,255,.16)'],[1,'rgba(255,255,255,0)']);g.fillRect(X,Y,PWW,HH);g.restore();
- rise(g,c.unit,X+PWW/2,Y+122,fit(g,c.unit,92,900),'#fff',t,{at:up+.25,w:900});
- [['path','patrols','جولة أمنية'],['security-camera','cams','كاميرا مراقبة'],['identification-badge','permits','تصريح دخول'],['users-three','guards','رجل أمن']].forEach(([ic,key,l],i)=>{const a=up+.4+i*.17,y=Y+240+i*166;if(t<a)return;const q=P(t,a,.5,'out5'),v=c[key],mx=Math.max(...CK.map(x=>CT[x][key])),x0=X+56,xr=X+PWW-56;g.save();g.globalAlpha=q;g.translate((1-q)*160,0);g.fillStyle='rgba(255,255,255,.13)';g.beginPath();g.arc(xr-56,y,58,0,TAU);g.fill();icon(g,ic,xr-56,y,70,'#fff');txt(g,l,xr-140,y+14,52,'#fff',{a:'right'});const s=fm(v),w=tw(g,s,98,900);odo(g,s,x0+w/2,y+24,98,'#fff',t,{at:a,d:.75});const L=xr-140-x0;g.fillStyle='rgba(255,255,255,.2)';rr(g,x0,y+56,L,10,5);g.fill();const b=L*v/mx*P(t,a+.2,.9,'io');g.fillStyle='#fff';rr(g,x0+L-b,y+56,b,10,5);g.fill();glow(g,x0+L-b,y+61,40,'#FFFFFF',.8*(b>5));g.restore()})};
+ unitPanel(g,id,W-1024,182,980,858,t,up)};
 S.jed=cityW('jed',2.1);S.mak=cityW('mak',1.4);S.tai=cityW('tai',1.4);
 
 // ————— مؤشرات الأداء: 3×2 —————
@@ -81,12 +77,7 @@ const LX0=560,prog=(g,n,i,f0,y=300)=>{const T=XR-1134,w=(T-(n-1)*16)/n;for(let k
 S.hajj=(g,t)=>{const h=DATA.hajj,i=t<HS[1]?0:t<HS[2]?1:t<HS[3]?2:3,q=t-HS[i],SL=HS[i+1]-HS[i],pic=[['squad'],['g_room',.5,.42],['g_patrol',.5,.55],['g_permit',.5,.14]],ZM=q=>1+.55*(1-P(q,-.1,.95,'out5'))+.03*q,draw=(n,q,a)=>{const[p,x,y]=pic[n],z=ZM(q);g.save();g.globalAlpha=a;if(p=='squad'){g.translate(LX0,560);g.scale(z,z);g.translate(-LX0,-560);strip(g,'tanks',q+1,{d:.02,v:150});squad(g,1130,440,1,LX0)}else side(g,p,z,x,y);g.restore()};draw(Math.max(0,i-1),t-HS[Math.max(0,i-1)],1);draw(i,q,i?P(q,0,.35,'io'):1);
  sideShade(g);if(i==0||q<.35)rightShade(g,1130,i==0?.8:.8*(1-q/.35));flare(g,lerp(-200,W+300,cl(q/.5)),540,i?.8*(1-cl(q/.55)):0,1900);
  g.save();g.globalAlpha=P(t,.1,.4);icon(g,'mosque',XR-34,240,68,'#5FE0F0');txt(g,'أعمالنا في الحج',XR-84,258,54,'#fff',{a:'right',w:900});prog(g,4,i,cl(q/SL));g.restore();
- const T1=s=>rise(g,s,RX,500,fit(g,s,92,740),'#fff',q,{at:.15,w:900}),N=(s,l)=>{odo(g,s,RX,730,i?210:250,'#fff',q,{at:.25,d:.9});rise(g,l,RX+12,850,fit(g,l,62,690,700),'#8FEAF5',q,{at:.55,w:700})};
- if(i==0){T1('مواقعنا الأمنية.. في أيدي رجالنا');N(String(CT.mak.sites),'موقع أمني تحت الحراسة')}
- workBadge(g,i,W/2,872,122,q);
- if(i==1){T1('نرصد كل حركة.. 24 ساعة');N(fm(h.cams),'كاميرا مراقبة لا تتوقف')}
- if(i==2){T1('جولات أمنية لا متناهية');N(fm(h.patrols),'جولة على مدار العام في مكة المكرمة')}
- if(i==3){T1('لا دخول للموقع دون تصريح');N(fm(h.permits),'تصريح دخول في مكة المكرمة');scan(g,735,lerp(880,1000,.5+.5*Math.sin(q*3.2)),cl((q-.4)/.3))}};
+ hajjPanel(g,t,i,q,1112,340,764,712,452);workBadge(g,i,960,872,112,q)};
 
 // ————— التصاريح: البطاقة يسارًا، ونتيجة التدقيق والحاجز يمينًا —————
 S.permits=(g,t)=>{const D=DATA.permits,tot=sum('permits'),U=127.4;
@@ -127,7 +118,7 @@ S.types=(g,t)=>{const N=DATA.types,R=T0+TS*5,j=Math.min(4,Math.max(0,Math.floor(
   g.save();const s0=lerp(1.2,42,o);if(o<1){g.translate(LX0,CY);g.scale(s0,s0);g.translate(-128,-128);g.clip(ip(ic));g.translate(128,128);g.scale(1/s0,1/s0);g.translate(-LX0,-CY)}pic(j,zz);g.restore();if(o<1){const f=P(q,.3,.2);if(f>0){g.save();g.globalAlpha=f;pic(j,zz);g.restore()}g.save();g.globalAlpha=1-o;g.translate(LX0,CY);g.scale(s0,s0);g.translate(-128,-128);g.lineWidth=5/s0*2;g.strokeStyle='#BDF3FF';g.shadowColor='#19C8F0';g.shadowBlur=30;g.stroke(ip(ic));g.restore()}
   dome(g,LX0,905,480,560,P(q,.42,.42,'io'),t);
   txt(g,'ماذا نحرس؟',XR,262,78,'#fff',{w:900,a:'right',al:P(t,T0+.1,.3)});prog(g,5,j,cl(q/TS),304);
-  const pc=+v/TOTAL,b=P(q,.35,.55,'io'),bw=640;odo(g,v,RX,610,290,'#fff',q,{at:.18,d:.5});rise(g,l,RX,745,104,'#8FEAF5',q,{at:.25,d:.35,w:900});g.fillStyle='rgba(255,255,255,.18)';rr(g,RX-bw/2,812,bw,18,9);g.fill();g.fillStyle='#5FE0F0';rr(g,RX+bw/2-bw*pc*b,812,bw*pc*b,18,9);g.fill();txt(g,Math.round(pc*1000)/10+'% من مواقعنا',RX,898,50,'#fff',{al:P(q,.4,.3)});
+  guardShield(g,RX,690,292,t,q,ic,v,l);
   const h=P(q,.82,.25,'back');if(q>.82){shock(g,LX0,290,q,.84,'#7CFFC4',330);tag(g,'تحت الحماية',LX0-34,312,58,'#118A5F',h);g.save();g.translate(LX0+190,292);g.scale(h,h);g.shadowColor='#2BF08F';g.shadowBlur=30;icon(g,'shield-check',0,0,120,'#5CFFB4');g.restore()}}
  const z=P(t,R-.1,.5,'io');if(z>0){const u=t-R;g.save();g.globalAlpha=z;strip(g,'tanks',t,{d:.12,v:200});squad(g,1090-20*u,430,1,500);rightShade(g,1100,.8);const s0=fm(TOTAL),A=' موقع أمني',ww=tw(g,s0,190,900),wa=tw(g,A,96,900),X=1440;odo(g,s0,X+wa/2+10,350,190,'#fff',u,{at:.02,d:.45});txt(g,A,X-ww/2-10,340,96,'#fff',{w:900});rise(g,'تحت حراسة رجالنا',X,445,66,'#5FE0F0',u,{at:.15,w:900});g.restore();
   N.forEach(([ic,v,l],n)=>{const a=.18+n*.09,k=P(u,a,.4,'out5');if(k<=0)return;const w=n==4?852:417,x=n==4?1014:n%2?1014:1449,y=515+(n>>1)*170;g.save();g.globalAlpha=k;g.translate(0,(1-k)*60);panel(g,x,y,w,150,1,.8);icon(g,ic,x+w-50,y+75,62,'#5FE0F0');txt(g,l,x+w-92,y+91,fit(g,l,42,195,700),'#fff',{a:'right'});txt(g,v,x+26,y+100,72,'#fff',{w:900,a:'left'});g.restore()})}};
@@ -137,6 +128,6 @@ S.index=(g,t)=>{strip(g,'index',t,{d:.2});panel(g,48,182,W-96,856,P(t,-.1,.5));c
 S.harvest=(g,t)=>{strip(g,'harvest',t,{d:.32});{const k=P(t,.05,.5,'back'),z=110,L='إنجازات '+DATA.year,w=tw(g,L,z,900);words(g,L,W/2-78,140,z,'#fff',t,{at:.12,st:.14,hi:[1],hc:'#5FE0F0'});g.save();g.translate(W/2+w/2+40,98);g.scale(k,k);glow(g,0,0,170,'#FFC95A',.4+.12*Math.sin(t*4));icon(g,'trophy',0,0,140,lin(g,-60,-70,60,70,[0,'#FFF1BE'],[.45,'#F6C34E'],[1,'#B97B1C']));icon(g,'star',0,-15,34,'#fff');g.restore();goldLine(g,W/2,186,460,P(t,.5,.6,'io'))}
  [['map-pin',fm(TOTAL),'موقعًا أمنيًا'],['path',fm(sum('patrols')),'جولة أمنية'],['security-camera',fm(sum('cams')),'كاميرا مراقبة'],['identification-badge',fm(sum('permits')),'تصريح دخول'],['users-three',fm(sum('guards')),'رجل أمن'],['shield-check',DATA.kpi.compliance+'%','نسبة الالتزام']].forEach(([ic,n,l],i)=>{const a=.4+i*.375,cw=590,ch=390,x=W-48-cw-(i%3)*(cw+27),y=234+(i/3|0)*(ch+26),q=P(t,a,.5,'out5');if(q<=0)return;g.save();g.globalAlpha=q;g.translate(0,(1-q)*(i<3?-160:160));glass(g,x,y,cw,ch,38,.12+.25*pulseAt(t,a,4));const X=x+cw/2;glow(g,X,y+92,130,'#1C9AD4',.4);icon(g,ic,X,y+92,116,'#5FE0F0');odo(g,n,X,y+262,136,'#fff',t,{at:a,d:.75});txt(g,l,X,y+340,56,'#CFEFF8',{w:700});g.restore()})};
 S.pride=(g,t)=>{strip(g,'tanks',t+1.2,{d:.02,v:170});const cx=600;emblemRise(g,cx,520,840,t);
- squad(g,1190-22*t,420,1,cx);rightShade(g,1180,.86);g.fillStyle=lin(g,0,0,0,H,[0,'rgba(2,18,36,.6)'],[.25,'rgba(2,18,36,0)'],[.75,'rgba(2,16,30,0)'],[1,'rgba(2,16,30,.75)']);g.fillRect(0,0,W,H);dust(g,t,30);const X=1530;words(g,'خلف كل رقم',X,460,140,'#fff',t,{at:.2,st:.14});words(g,'رجالٌ صنعوا الفرق',X,620,fit(g,'رجالٌ صنعوا الفرق',116,680),'#5FE0F0',t,{at:.8,st:.14});rise(g,'شكرًا لكل من سهر لحماية منشآتنا',X,760,fit(g,'شكرًا لكل من سهر لحماية منشآتنا',54,690,700),'#fff',t,{at:1.5})};
+ squad(g,1190-22*t,420,1,cx);rightShade(g,1180,.86);g.fillStyle=lin(g,0,0,0,H,[0,'rgba(2,18,36,.6)'],[.25,'rgba(2,18,36,0)'],[.75,'rgba(2,16,30,0)'],[1,'rgba(2,16,30,.75)']);g.fillRect(0,0,W,H);dust(g,t,30);const X=1530;words(g,'خلف كل رقم',X,460,140,'#fff',t,{at:.2,st:.14});words(g,'رجالٌ صنعوا الفرق',X,620,fit(g,'رجالٌ صنعوا الفرق',116,680),'#5FE0F0',t,{at:.8,st:.14});};
 S.end=(g,t)=>{photo(g,'g_walk',0,0,W,H,1.08+.02*t,.5,.62);g.fillStyle='rgba(3,22,44,.74)';g.fillRect(0,0,W,H);glow(g,W/2,420,900,'#2A9BD8',.4);dust(g,t,50);shock(g,W/2,420,t,1.25,'#BDEBFF',1200);flare(g,W/2,420,pulseAt(t,1.25,2.5)+pulseAt(t,3,2.5),1900);burst(g,W/2,420,t,3,90,['#fff','#4CC9F5','#2FD3BC'],{v:2300,gr:200,s:7,life:2});redline(g,W/2,790,t);rise(g,'أمنك مسؤوليتنا',W/2,935,92,'#CFF6FB',t,{at:2.1,w:900});g.fillStyle=`rgba(1,8,16,${P(t,5.5,.45,'lin')})`;g.fillRect(0,0,W,H)};
 }

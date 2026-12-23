@@ -39,3 +39,8 @@ let Z;window.glShield=(face,id,cx,cy,px,ry=0,rx=0)=>{if(!Z){Z=stage(28,0);Z.f.vi
  if(!Z.mt[id]){const x=new T.CanvasTexture(face);x.colorSpace=T.SRGBColorSpace;x.anisotropy=8;Z.mt[id]=mat('#ffffff',{map:x,emissiveMap:x,emissive:'#ffffff',emissiveIntensity:.45,metalness:.1,roughness:.62,specularIntensity:.5,clearcoat:.2,clearcoatRoughness:.4})}Z.face.material=Z.mt[id];
  const U=H/(2*17*Math.tan(14*Math.PI/180));Z.g.scale.setScalar(Math.max(.001,px/U));Z.g.position.set((cx-W/2)/U,(H/2-cy)/U,0);Z.g.rotation.set(rx,ry,0);Z.g.updateMatrixWorld();Z.c.updateMatrixWorld();R.render(Z.s,Z.c);
  return{c:R.domElement,o:Z.o.map(p=>{const v=new T.Vector3(p.x,p.y,.05).applyMatrix4(Z.g.matrixWorld);return pr(Z.c,v.x,v.y,v.z)})}};
+
+// أعمدة مجسمة صغيرة داخل لوحة. h ارتفاعات ، col ألوان ، o:{cx,cy منتصف القاعدة بالبكسل ، u بكسل لكل وحدة ، gap ، dim شفافية كل عمود}
+let Q;window.glCols=(h,t,col,o)=>{if(!Q){Q=stage(26,.3);Q.m=h.map(()=>{const m=new T.Mesh(new RoundedBoxGeometry(1.08,1,1.08,6,.1),mat('#fff',{roughness:.2}));m.castShadow=m.receiveShadow=true;Q.s.add(m);return m})}
+ const a=-.52+.42*io((t+.2)/2.8)+.05*Math.sin(t*.8),c=Q.c,top=[],bot=[];c.position.set(Math.sin(a)*40,12.5,Math.cos(a)*40);c.zoom=o.u/(H/(2*Math.hypot(40,12.5)*Math.tan(13*Math.PI/180)));c.setViewOffset(W,H,W/2-o.cx,H/2-o.cy,W,H);c.lookAt(0,0,0);c.updateMatrixWorld();
+ h.forEach((v,i)=>{const m=Q.m[i],x=((h.length-1)/2-i)*o.gap,y=Math.max(.02,v);m.visible=v>.03;m.scale.y=y;m.position.set(x,y/2,0);m.material.color.set(col[i]);m.material.emissive.set(col[i]);m.material.emissiveIntensity=(o.lit||[])[i]||0;top.push(pr(c,x,y+.22,0));bot.push(pr(c,x,0,.8))});R.render(Q.s,c);return{c:R.domElement,top,bot}};
