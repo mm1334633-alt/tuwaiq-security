@@ -1,9 +1,9 @@
-// node render.js            → الفيديو النهائي out/nwc-west-2026-v10.mp4 (مع الصوت إن وجد audio/music.wav)
-// WIDE=1 node render.js     → النسخة العرضية للشاشات 1920×1080: out/nwc-west-2026-v10-wide.mp4
+// node render.js            → الفيديو النهائي out/nwc-west-2026-v11.mp4 (مع الصوت إن وجد audio/music.wav)
+// WIDE=1 node render.js     → النسخة العرضية للشاشات 1920×1080: out/nwc-west-2026-v11-wide.mp4
 // node render.js frames 10 15 → إطارات مقطع محدد (ثوانٍ) لإعادة إخراج جزء فقط
 // node render.js stills 5,8 → لقطات ثابتة عند ثوانٍ محددة
 const {chromium}=require('playwright'),{spawn,execFileSync}=require('child_process'),fs=require('fs'),path=require('path'),http=require('http');
-const WIDE=!!process.env.WIDE,NAME=WIDE?'nwc-west-2026-v10-wide.mp4':'nwc-west-2026-v10.mp4';
+const WIDE=!!process.env.WIDE,NAME=WIDE?'nwc-west-2026-v11-wide.mp4':'nwc-west-2026-v11.mp4';
 const D=__dirname,OUT=process.env.OUT||path.join(D,'out'),FPS=30,N=4;fs.mkdirSync(OUT,{recursive:true});
 const srv=http.createServer((q,r)=>{const f=path.join(D,'src',decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(path.join(D,'src'))||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':{'.html':'text/html','.js':'text/javascript','.jpg':'image/jpeg','.png':'image/png','.woff2':'font/woff2'}[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)});
 (async()=>{await new Promise(r=>srv.listen(0,'127.0.0.1',r));const url=`http://127.0.0.1:${srv.address().port}/index.html${WIDE?'?wide':''}`,br=[];

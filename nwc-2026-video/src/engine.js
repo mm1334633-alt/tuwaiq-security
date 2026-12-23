@@ -5,22 +5,24 @@ const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,k)=>a+(b-a)*k,TAU=Math
 const E={lin:x=>x,out:x=>1-(1-x)**3,out5:x=>1-(1-x)**5,in:x=>x**3,io:x=>x<.5?4*x**3:1-(-2*x+2)**3/2,back:x=>x<=0?0:1+2.2*(x-1)**3+1.2*(x-1)**2,expo:x=>x>=1?1:1-2**(-10*x)};
 const P=(t,a,d,e='out')=>E[e](cl((t-a)/d));
 const rnd=i=>{const s=Math.sin(i*127.1+311.7)*43758.5453;return s-Math.floor(s)};
-const AR=s=>String(s).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]).replace(/([٠-٩]),(?=[٠-٩])/g,'$1٬').replace(/([٠-٩])\.(?=[٠-٩])/g,'$1٫').replace(/%/g,'٪');
+const AR=s=>String(s).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]).replace(/([٠-٩]),(?=[٠-٩])/g,'$1،').replace(/([٠-٩])\.(?=[٠-٩])/g,'$1٫').replace(/%/g,'٪');
 const mk=(w=W,h=H)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d',{alpha:true})};
 const rgba=(h,a)=>{const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`};
 const paths={};const ip=n=>paths[n]||(paths[n]=new Path2D(ICONS[n]));
 function icon(g,n,x,y,s,col,rot=0){if(s<=0)return;g.save();g.translate(x,y);g.rotate(rot);g.scale(s/256,s/256);g.translate(-128,-128);g.fillStyle=col;g.fill(ip(n));g.restore()}
-function txt(g,s,x,y,z,col,o={}){g.save();g.font=`${o.w||700} ${z}px NWC`;g.direction='rtl';g.textAlign=o.a||'center';g.textBaseline='alphabetic';g.fillStyle=col;if(o.al!=null)g.globalAlpha*=o.al;g.fillText(AR(s),x,y);g.restore()}
-const tw=(g,s,z,w=700)=>{g.save();g.font=`${w} ${z}px NWC`;g.direction='rtl';const m=g.measureText(AR(s)).width;g.restore();return m};
+// حروف Arial العربية صغيرة: تكبير تدريجي للمقاسات دون 90
+const FZ=z=>z*(1+.14*Math.max(0,Math.min(1,(90-z)/40)));
+function txt(g,s,x,y,z,col,o={}){g.save();g.font=`${o.w||700} ${FZ(z)}px NWC`;g.direction='rtl';g.textAlign=o.a||'center';g.textBaseline='alphabetic';g.fillStyle=col;if(o.al!=null)g.globalAlpha*=o.al;g.fillText(AR(s),x,y);g.restore()}
+const tw=(g,s,z,w=700)=>{g.save();g.font=`${w} ${FZ(z)}px NWC`;g.direction='rtl';const m=g.measureText(AR(s)).width;g.restore();return m};
 // سطر يصعد من خلف قناع
 function rise(g,s,x,y,z,col,t,o={}){const k=P(t,o.at||0,o.d||.5,'out5');if(k<=0)return;g.save();g.beginPath();g.rect(0,y-z*1.15,W,z*1.75);g.clip();txt(g,s,x,y+(1-k)*z*1.7,z,col,o);g.restore()}
 // كلمات متتابعة
 function words(g,s,x,y,z,col,t,o={}){const ws=s.split(' '),sp=z*.27,wd=ws.map(w=>tw(g,w,z,o.w||900)),tot=wd.reduce((a,b)=>a+b)+sp*(ws.length-1);let cx=x+tot/2;
  ws.forEach((w,i)=>{const k=P(t,(o.at||0)+i*(o.st||.1),.45,'back'),a=cl((t-(o.at||0)-i*(o.st||.1))/.18);if(a>0){g.save();g.globalAlpha*=a;g.translate(cx-wd[i]/2,y+(1-k)*60);g.scale(.7+.3*k,.7+.3*k);txt(g,w,0,0,z,(o.hi||[]).includes(i)?(o.hc||C.sand):col,{w:o.w||900});g.restore()}cx-=wd[i]+sp})}
 // عدّاد أسطواني
-function odo(g,str,cx,y,z,col,t,o={}){const s=AR(str),at=o.at||0,d=o.d||1;g.save();g.font=`900 ${z}px NWC`;g.textBaseline='alphabetic';g.textAlign='center';g.direction='ltr';
+function odo(g,str,cx,y,z,col,t,o={}){const s=AR(str),at=o.at||0,d=o.d||1;g.save();g.font=`900 ${z=FZ(z)}px NWC`;g.textBaseline='alphabetic';g.textAlign='center';g.direction='ltr';
  const D='٠١٢٣٤٥٦٧٨٩',mw=Math.max(...[...D].map(c=>g.measureText(c).width));let chars=[...s];const pc=chars.at(-1)=='٪';if(pc){chars.pop();chars.unshift('٪')}
- const ws=chars.map(c=>{const w=g.measureText(c).width;return D.includes(c)?lerp(mw,Math.max(w,mw*.62),P(t,at+d*.6,d*.5,'io')):w+z*.04});let x=cx-ws.reduce((a,b)=>a+b)/2;
+ const ws=chars.map(c=>{const w=g.measureText(c).width;return D.includes(c)?lerp(mw,mw*(c=='٠'?.68:c=='١'?.74:.95),P(t,at+d*.6,d*.5,'io')):w+z*.02});let x=cx-ws.reduce((a,b)=>a+b)/2;
  const pop=1+.09*Math.exp(-Math.max(0,t-at-d)*7)*(t>at+d?1:0);g.translate(cx,y-z*.36);g.scale(pop,pop);g.translate(-cx,-(y-z*.36));
  g.beginPath();g.rect(0,y-z*.98,W,z*1.26);g.clip();g.fillStyle=col;const n=chars.length;
  chars.forEach((c,i)=>{const X=x+ws[i]/2;x+=ws[i];const st=at+i*.05,a=cl((t-st)/.15);if(a<=0)return;
