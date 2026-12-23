@@ -11,3 +11,6 @@
 - الرسوم المجسمة: `gl/gl.js`، وتُبنى إلى `src/gl.js`
 - مصادر الصور والصوت: `CREDITS.md`
 - إعادة الإخراج: `python3 audio/make.py && node render.js` (يتطلب playwright وffmpeg وnumpy وscipy)
+
+## النسخة العرضية
+`WIDE=1 node render.js` يخرج نسخة 1920×1080 لشاشات اللابتوب والتلفاز: `out/nwc-west-2026-v9-wide.mp4`. نفس الأرقام والتوقيت والصوت، وتخطيط المشاهد في `src/wide.js`.

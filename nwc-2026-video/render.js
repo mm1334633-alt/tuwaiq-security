@@ -1,10 +1,12 @@
 // node render.js            → الفيديو النهائي out/nwc-west-2026-v9.mp4 (مع الصوت إن وجد audio/music.wav)
+// WIDE=1 node render.js     → النسخة العرضية للشاشات 1920×1080: out/nwc-west-2026-v9-wide.mp4
 // node render.js frames 10 15 → إطارات مقطع محدد (ثوانٍ) لإعادة إخراج جزء فقط
 // node render.js stills 5,8 → لقطات ثابتة عند ثوانٍ محددة
 const {chromium}=require('playwright'),{spawn,execFileSync}=require('child_process'),fs=require('fs'),path=require('path'),http=require('http');
+const WIDE=!!process.env.WIDE,NAME=WIDE?'nwc-west-2026-v9-wide.mp4':'nwc-west-2026-v9.mp4';
 const D=__dirname,OUT=process.env.OUT||path.join(D,'out'),FPS=30,N=4;fs.mkdirSync(OUT,{recursive:true});
 const srv=http.createServer((q,r)=>{const f=path.join(D,'src',decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(path.join(D,'src'))||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':{'.html':'text/html','.js':'text/javascript','.jpg':'image/jpeg','.png':'image/png','.woff2':'font/woff2'}[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)});
-(async()=>{await new Promise(r=>srv.listen(0,'127.0.0.1',r));const url=`http://127.0.0.1:${srv.address().port}/index.html`,br=[];
+(async()=>{await new Promise(r=>srv.listen(0,'127.0.0.1',r));const url=`http://127.0.0.1:${srv.address().port}/index.html${WIDE?'?wide':''}`,br=[];
 const open=async()=>{const b=await chromium.launch();br.push(b);const p=await b.newPage();p.on('pageerror',e=>{console.error('PAGE ERROR',e.message);process.exitCode=1});await p.goto(url);const dur=await p.evaluate(()=>window.ready);return{p,dur}};
 const grab=(p,t)=>p.evaluate(async t=>{renderFrame(t);const b=await new Promise(r=>document.getElementById('c').toBlob(r,'image/jpeg',.95));const u=new Uint8Array(await b.arrayBuffer());let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)},t);
 if(process.argv[2]=='stills'){const ts=process.argv[3].split(',').map(Number);await Promise.all(Array.from({length:N},async(_,w)=>{const{p}=await open();for(let i=w;i<ts.length;i+=N)fs.writeFileSync(path.join(OUT,`s_${String(i).padStart(3,'0')}.jpg`),Buffer.from(await grab(p,ts[i]),'base64'))}))}
@@ -13,5 +15,5 @@ else{const parts=[];await Promise.all(Array.from({length:N},async(_,w)=>{const{p
  const ff=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-c:v','mjpeg','-framerate',FPS,'-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-preset','medium','-crf','23','-threads','1','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709',f],{stdio:['pipe','inherit','inherit']});const done=new Promise((r,j)=>ff.on('close',c=>c?j(Error('ffmpeg '+c)):r()));
  for(let i=a;i<b;i++){if(!ff.stdin.write(Buffer.from(await grab(p,i/FPS),'base64')))await new Promise(r=>ff.stdin.once('drain',r))}ff.stdin.end();await done}));
  fs.writeFileSync(path.join(OUT,'list.txt'),parts.map(f=>`file '${f}'`).join('\n'));const wav=path.join(D,'audio/music.wav'),au=fs.existsSync(wav);
- execFileSync('ffmpeg',['-v','error','-y','-f','concat','-safe','0','-i',path.join(OUT,'list.txt'),...(au?['-i',wav,'-af','lowpass=f=15000,volume=2.6dB,aresample=192000,alimiter=limit=0.66:level=false:attack=3:release=60,aresample=48000','-ar','48000','-c:a','aac','-b:a','256k','-shortest']:[]),'-c:v','copy','-movflags','+faststart',path.join(OUT,'nwc-west-2026-v9.mp4')]);parts.forEach(f=>fs.unlinkSync(f));fs.unlinkSync(path.join(OUT,'list.txt'))}
+ execFileSync('ffmpeg',['-v','error','-y','-f','concat','-safe','0','-i',path.join(OUT,'list.txt'),...(au?['-i',wav,'-af','lowpass=f=15000,volume=2.6dB,aresample=192000,alimiter=limit=0.66:level=false:attack=3:release=60,aresample=48000','-ar','48000','-c:a','aac','-b:a','256k','-shortest']:[]),'-c:v','copy','-movflags','+faststart',path.join(OUT,NAME)]);parts.forEach(f=>fs.unlinkSync(f));fs.unlinkSync(path.join(OUT,'list.txt'))}
 await Promise.all(br.map(b=>b.close()));srv.close()})().catch(e=>{console.error(e);process.exit(1)});

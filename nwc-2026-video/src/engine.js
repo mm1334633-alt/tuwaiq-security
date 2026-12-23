@@ -1,4 +1,5 @@
-const W=1080,H=1920,FPS=30;
+// ?wide ← النسخة العرضية 1920×1080 (تخطيطها في wide.js)
+const WD=/wide/.test(location.search),W=WD?1920:1080,H=WD?1080:1920,FPS=30;
 const C={night:'#021424',navy:'#04263F',deep:'#07507A',aqua:'#35BDEB',foam:'#E3F5F9',sand:'#1FC4AE',green:'#0B7A43',mint:'#58D68D',rose:'#FF7FA5',red:'#FF4B3E',white:'#fff'};
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,k)=>a+(b-a)*k,TAU=Math.PI*2;
 const E={lin:x=>x,out:x=>1-(1-x)**3,out5:x=>1-(1-x)**5,in:x=>x**3,io:x=>x<.5?4*x**3:1-(-2*x+2)**3/2,back:x=>x<=0?0:1+2.2*(x-1)**3+1.2*(x-1)**2,expo:x=>x>=1?1:1-2**(-10*x)};
