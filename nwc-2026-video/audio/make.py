@@ -105,27 +105,19 @@ for n,_,tr in TL[1:]:
   if tr!='dip' and n!='hajj':put('drum',imp(),t+.03,.55 if big else .32)
 for n in('zjed','zmak','ztai'):
   o=1.5 if n=='zjed' else 0;put('fx',whoosh(1.2,.8,250,5500),at(n,.35+o),.5);put('drum',imp(),at(n,1+o),.6);put('fx',ping(1318),at(n,1.35+o),.22)
-# صوت تصاعد لكل رقم يظهر: نبضات ونغمة صاعدتان مع دوران الخانات ثم رنة عند ثبات الرقم
+# عداد نبضي ناعم مرة واحدة لكل ظهور أرقام: يبدأ سريعًا ويبطئ حتى يثبت الرقم، ومستواه تحت الموسيقى بـ CNT ديسيبل
 # (المشهد، مدة الدوران، بدايات الأرقام داخل المشهد) — مطابقة لاستدعاءات odo في scenes.js و wide.js
+CNT=-6
 NUM=[('kpi',1,[.5,.7,.9,1.1,1.3,1.5]),('jed',.9,[.15]),('jed',.75,[2.55,2.71,2.87,3.03]),('mak',.9,[.15]),('mak',.75,[1.85,2.01,2.17,2.33]),
  ('hajj',.85,[.25]),('hajj',.85,[3.63]),('hajj',.85,[7.0]),('hajj',.85,[10.38]),('tai',.9,[.15]),('tai',.75,[1.85,2.01,2.17,2.33]),
- ('permits',1,[10.9,11.05,11.2]),('donut',1.6,[.4]),('donut',.8,[1.6,1.9,2.2]),*[('types',.5,[1.68+i*1.35]) for i in range(5)],('types',.45,[8.27]),
+ ('permits',1,[10.9,11.05,11.2]),('donut',1.6,[.4,1.4]),*[('types',.5,[1.68+i*1.35]) for i in range(5)],('types',.45,[8.27]),
  ('index',.9,[1.95]),('harvest',.75,[.4+i*.375 for i in range(6)])]
-duck=np.ones(N,np.float32)
-def blip(f):t=T(.05);return(np.sin(2*np.pi*f*t)+.4*np.sin(4*np.pi*f*t)+.18*np.sin(6*np.pi*f*t))*np.exp(-t*75)*np.minimum(1,t*1500)
-def countup(t,d,lands,g=1):
-  n=max(10,int(d*24));z=T(d);u=z/d;f=330*2**(u*2)
-  for j in range(n):v=j/n;put('fx',blip(700*2**(v*1.75)),t+d*v,g*(.3+.3*v),.35*np.sin(j*1.3))
-  put('fx',(np.sin(2*np.pi*np.cumsum(f)/SR)+.35*np.sin(4*np.pi*np.cumsum(f)/SR))*(.25+.75*u)*np.minimum(1,(d-z)*40),t,.17*g)
-  for k,l in enumerate(lands):
-    q=[74,77,81,84,86,89][-len(lands):][k];put('fx',bell(q+12,.7),l,.34*g);put('fx',bell(q,.7),l,.22*g)
-  a,b=int((t-.06)*SR),min(N,int((lands[-1]+.35)*SR));e=np.ones(b-a);r=int(.06*SR);h=int(.35*SR);e[:r]=np.linspace(0,1,r);e[-h:]=np.linspace(1,0,h);duck[a:b]=np.minimum(duck[a:b],1-.42*e)
-# المستوى يتبع قوة الموسيقى حول الرقم ليُسمع بوضوح نفسه في كل المشاهد
-_sos=butter(2,[600,3200],'band',fs=SR,output='sos');_mb=sosfilt(_sos,mus.mean(1))
-_lv=lambda a,b:float(_mb[int(a*SR):int(b*SR)].std())
-_rf=_lv(at('kpi',.5),at('kpi',2.5))
+cnt=np.zeros(N);_sos=butter(4,[300,4000],'band',fs=SR,output='sos');_mb=sosfilt(_sos,mus.mean(1))
+_pt=T(.06);_pl=flt(np.sin(2*np.pi*1320*_pt)*np.exp(-_pt*75)*np.minimum(1,_pt*1200),2600)
 for n,d,s in NUM:
-  t0=at(n,s[0]);z=at(n,s[-1])+d;k=float(np.clip(_lv(t0-.2,z)/_rf,1.3,1.85));countup(t0,z-t0,[at(n,q)+d for q in s],k)
+  t0=at(n,s[0]);d=s[-1]-s[0]+d;k=int(d*13);q=np.zeros(int((d+.1)*SR))
+  for j in range(k):v=j/(k-1);i0=int(d*(1-(1-v)**.7)*SR);q[i0:i0+len(_pl)]+=_pl*(.55+.45*v)
+  a=int(t0*SR);h=SR//20;q*=max(_mb[a:a+len(q)].std(),.5*_mb.std())*10**(CNT/20)/max(q[i:i+h].std() for i in range(0,len(q)-h,h));cnt[a:a+len(q)]+=q
 for n,u in(('jed',2.1),('mak',1.4),('tai',1.4)):put('fx',whoosh(.6,.6,300,6000),at(n,u),.4)
 for a in(3.375,6.75,10.125):put('fx',whoosh(.6,.6),at('hajj',a-.3),.35);put('drum',imp(),at('hajj',a+.03),.3)
 def beep(f,d=.12):t=T(d);return np.sin(2*np.pi*f*t)*np.minimum(1,t*400)*np.minimum(1,(d-t)*200)
@@ -157,7 +149,7 @@ def rev(x,g,h):return x+g*np.stack([fftconvolve(x[:,c],h[:,c])[:len(x)] for c in
 hall,mosque=ir(2,3.4),ir(4.2,1.5)
 fx=(rev(bus['drum'],.12,hall)*.42+rev(bus['fx'],.28,hall)*.38)[:N];vo=rev(bus['voice'],.12,mosque)[:N]
 fx=flt(fx,34,'high');fx-=.4*flt(fx,130,o=1)
-mus=mus*duck[:len(mus),None];x=mus+fx+vo;x/=np.sqrt((x**2).mean())/.2;x=np.tanh(x*1.05);f=int(.5*SR);x[-f:]*=np.linspace(1,0,f)[:,None]
+x=mus+fx+vo+cnt[:N,None];x/=np.sqrt((x**2).mean())/.2;x=np.tanh(x*1.05);f=int(.5*SR);x[-f:]*=np.linspace(1,0,f)[:,None]
 x*=.6/np.abs(x).max();wavfile.write(HERE+'/music.wav',SR,(x*32767).astype(np.int16))
 print('ok',N/SR,'voice/bed dB',round(20*np.log10(np.sqrt((vo[int((L)*SR):int((HJ+5)*SR)]**2).mean()/((mus+fx)[int(L*SR):int((HJ+5)*SR)]**2).mean())),1))
 y=x.mean(1);print([(n,round(20*np.log10(np.sqrt((y[int(ST[n]*BAR*SR):int((ST[n]+b)*BAR*SR)]**2).mean())),1)) for n,b,_ in TL])
