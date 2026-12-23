@@ -86,22 +86,24 @@ put('drum',imp(),L+.02,.5);put('fx',whoosh(.9,.6,200,4000),L-.45,.4)
 for i in range(4):put('fx',bell([72,79,84,91][i],1.6),L+.05+i*.09,.16)
 put('fx',riser(.3),DR-.3,.3);put('drum',imp(),DR,1.1);put('drum',crash(),DR,.6);put('drum',braam(24),DR,.45)
 # الافتتاح: التقاء اللوحتين ثم انطلاقهما إلى الزوايا
-put('fx',whoosh(1.7,.55,200,6000),.05,.5);put('fx',riser(1.6),1.4,.5);put('fx',whoosh(1.5,.93,200,6500),1.5,.9)
+put('fx',whoosh(1.5,.55,200,6000),.6,.5);put('fx',riser(1.6),1.4,.5);put('fx',whoosh(1.5,.93,200,6500),1.5,.9)
 put('drum',imp(),3,1.1);put('drum',braam(26),3,.75);put('drum',crash(),3,.6);put('fx',ping(880),3.02,.25)
 for i in range(8):put('drum',taiko(60+i*4,.4),4.5+i*.1875,.2+.06*i)
-put('fx',whoosh(1,.6,300,8000),4.8,.8);put('drum',taiko(66,.6),5.7,.6)
+put('fx',whoosh(1,.6,300,8000),4.05,.8);put('fx',whoosh(.9,.7,500,9000),4.25,.7);put('drum',imp(),5,.85);put('drum',taiko(66,.6),5.7,.6);put('fx',riser(.8),5.05,.4);put('fx',whoosh(1.1,.7,200,7000),5.35,.9)
+for i in range(5):put('fx',bell([74,81,86,90,93][i],1.4),4.95+i*.05,.24)
 # نبض القطاع الغربي
 q=3.3
 while q<4.2:put('fx',heart(),at('kmap',q),1.1);put('fx',heart(),at('kmap',q+.2),.7);q+=.75
-put('fx',whoosh(1.5,.8,200,5000),at('kmap',1.9),.7);put('drum',imp(),at('kmap',3.45),.6);put('fx',riser(1.3),at('kmap',3.2),.7)
+put('fx',whoosh(1.5,.8,200,5000),at('kmap',1.9),.7);put('fx',riser(1.3),at('kmap',3.2),.7)
 put('drum',imp(),at('kmap',4.5),1);put('drum',braam(26),at('kmap',4.5),.6);put('drum',crash(),at('kmap',4.5),.6)
-for i in range(3):put('fx',ping([1174,1318,1568][i]),at('kmap',5.7+i*.3),.25)
+for i in range(3):put('fx',ping([1174,1318,1568][i]),at('zjed',.25+i*.28),.25)
 # فاصل الخريطة قبل التصاريح: دوران التوهج ثم انطباقه على القطاع
 put('fx',whoosh(1.1,.8,300,7500),at('kz',-.1),.6);put('fx',riser(.9),at('kz',.05),.35);put('drum',imp(),at('kz',.95),.8);put('fx',ping(880),at('kz',.95),.25)
 for n,_,tr in TL[1:]:
   t=at(n);big=tr=='dive' and n!='hajj';put('fx',whoosh(1.0 if big else .8,.6),t-(.6 if big else .45),.3 if tr=='dip' or n=='hajj' else .6)
   if tr!='dip' and n!='hajj':put('drum',imp(),t+.03,.55 if big else .32)
-for n in('zjed','zmak','ztai'):put('fx',whoosh(1.2,.8,250,5500),at(n,.35),.5);put('drum',imp(),at(n,1),.6);put('fx',ping(1318),at(n,1.35),.22)
+for n in('zjed','zmak','ztai'):
+  o=1.5 if n=='zjed' else 0;put('fx',whoosh(1.2,.8,250,5500),at(n,.35+o),.5);put('drum',imp(),at(n,1+o),.6);put('fx',ping(1318),at(n,1.35+o),.22)
 def count(t,d=.9,g=.13):
   for j in range(20):put('fx',tick(),t+(1-(1-j/20)**.5)*d,g,.3*np.sin(j))
   put('fx',bell(86,.9),t+d,.14,.3)
@@ -135,6 +137,7 @@ for i in range(5):put('fx',bell([74,77,81,84,86][i],.5),at('types',8.43+i*.09),.
 for i in range(12):put('fx',bell(74+[0,2,3,5,7,8,10,12,14,15,17,19][i],.4),at('index',.35+i*.1),.12)
 count(at('index',1.95))
 for i in range(6):put('fx',bell([74,77,79,81,84,86][i]+12,.5),at('harvest',.4+i*.375),.15);put('drum',taiko(76,.4),at('harvest',.4+i*.375),.3)
+put('fx',whoosh(1.3,.8,150,5000),at('pride',.8),.7);put('drum',imp(),at('pride',2),.7)
 put('fx',riser(1.4),at('end')-1.4,.35);put('fx',whoosh(1.1,.8),at('end',.3),.6);put('drum',imp(),at('end',1.25),.7);put('drum',imp(),at('end',3),.8);put('drum',crash(),at('end',3),.5)
 def ir(d,k):t=T(d);x=flt(np.stack([ns(t),ns(t)],1)*np.exp(-t*k)[:,None],5500);return x/np.sqrt((x**2).sum(0))
 def rev(x,g,h):return x+g*np.stack([fftconvolve(x[:,c],h[:,c])[:len(x)] for c in(0,1)],1)
