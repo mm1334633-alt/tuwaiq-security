@@ -77,7 +77,7 @@ const LX0=560,prog=(g,n,i,f0,y=300)=>{const T=XR-1134,w=(T-(n-1)*16)/n;for(let k
 S.hajj=(g,t)=>{const h=DATA.hajj,i=t<HS[1]?0:t<HS[2]?1:t<HS[3]?2:3,q=t-HS[i],SL=HS[i+1]-HS[i],pic=[['squad'],['g_room',.5,.42],['g_patrol',.5,.55],['g_permit',.5,.14]],ZM=q=>1+.55*(1-P(q,-.1,.95,'out5'))+.03*q,draw=(n,q,a)=>{const[p,x,y]=pic[n],z=ZM(q);g.save();g.globalAlpha=a;if(p=='squad'){g.translate(LX0,560);g.scale(z,z);g.translate(-LX0,-560);strip(g,'tanks',q+1,{d:.02,v:150});squad(g,1130,440,1,LX0)}else side(g,p,z,x,y);g.restore()};draw(Math.max(0,i-1),t-HS[Math.max(0,i-1)],1);draw(i,q,i?P(q,0,.35,'io'):1);
  sideShade(g);if(i==0||q<.35)rightShade(g,1130,i==0?.8:.8*(1-q/.35));flare(g,lerp(-200,W+300,cl(q/.5)),540,i?.8*(1-cl(q/.55)):0,1900);
  g.save();g.globalAlpha=P(t,.1,.4);icon(g,'mosque',XR-34,240,68,'#5FE0F0');txt(g,'أعمالنا في الحج',XR-84,258,54,'#fff',{a:'right',w:900});prog(g,4,i,cl(q/SL));g.restore();
- hajjPanel(g,t,i,q,1112,340,764,712,452);workBadge(g,i,960,872,112,q)};
+ hajjPanel(g,t,i,q,1112,340,764,712,452);workBadge(g,i,556,860,118,q)};
 
 // ————— التصاريح: البطاقة يسارًا، ونتيجة التدقيق والحاجز يمينًا —————
 S.permits=(g,t)=>{const D=DATA.permits,tot=sum('permits'),U=127.4;
